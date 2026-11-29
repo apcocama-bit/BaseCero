@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Presupuesto BaseCero</title>
+  <title>Presupuesto BaseCero • Estilo YNAB</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0f172a">
   
   <style>
     .hidden { display: none !important; }
-    /* Scrollbars personalizadas estilo YNAB */
+    /* Scrollbars elegantes estilo YNAB */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    
+    /* Transición suave para barra lateral */
+    #sidebar { transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
   </style>
 
   <script>
@@ -32,15 +35,17 @@
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-white">
 
   <!-- PANTALLA DE ACCESO -->
-  <div id="authScreen" class="flex flex-col items-center justify-center min-h-screen p-4">
-    <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 shadow-2xl w-full max-w-md text-center">
-      <div class="text-5xl mb-4">✉️</div>
-      <h1 class="text-2xl font-black text-emerald-400 mb-1">Presupuesto BaseCero</h1>
-      <p class="text-slate-400 text-xs mb-6">Selecciona usuario e introduce tu PIN privado</p>
+  <div id="authScreen" class="flex flex-col items-center justify-center min-h-screen p-4 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950">
+    <div class="bg-slate-800/90 p-8 rounded-2xl border border-slate-700/80 shadow-2xl w-full max-w-md text-center backdrop-blur-sm">
+      <div class="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+        ✉️
+      </div>
+      <h1 class="text-2xl font-black text-emerald-400 tracking-tight">Presupuesto BaseCero</h1>
+      <p class="text-slate-400 text-xs mt-1 mb-6">Metodología YNAB • Asigna cada euro una función</p>
       
       <div class="space-y-4 mb-6 text-left">
         <div>
-          <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Usuario</label>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Usuario</label>
           <select id="userSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-slate-200 font-semibold focus:outline-none focus:border-emerald-500">
             <option value="andres">Andres</option>
             <option value="andrea">Andrea</option>
@@ -48,48 +53,48 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-400 uppercase mb-1">PIN Secreto (4 Dígitos)</label>
+          <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">PIN Privado (4 Dígitos)</label>
           <input type="password" id="pinInput" placeholder="****" maxlength="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-center text-2xl tracking-widest text-emerald-400 font-bold focus:outline-none focus:border-emerald-500">
         </div>
       </div>
 
-      <button onclick="login()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg text-sm">
-        Acceder al Presupuesto
+      <button onclick="login()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-emerald-900/30 text-sm">
+        Acceder a mis Cuentas
       </button>
       
       <p id="authError" class="text-red-400 text-xs mt-3 hidden">PIN incorrecto para el usuario seleccionado.</p>
     </div>
   </div>
 
-  <!-- APP PRINCIPAL CON ESTRUCTURA YNAB -->
-  <div id="appScreen" class="hidden min-h-screen flex flex-col md:flex-row">
+  <!-- APP PRINCIPAL CON INTERFAZ YNAB REAL -->
+  <div id="appScreen" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-950">
 
-    <!-- BARRA LATERAL COLAPSABLE EN ESCRITORIO -->
-    <aside id="sidebar" class="bg-slate-800 border-r border-slate-700 w-full md:w-64 flex-shrink-0 transition-all duration-300 flex flex-col justify-between hidden md:flex">
+    <!-- BARRA LATERAL (SIDEBAR YNAB) -->
+    <aside id="sidebar" class="bg-slate-900 border-r border-slate-800 w-full md:w-64 flex-shrink-0 flex flex-col justify-between hidden md:flex z-20">
       <div>
-        <!-- CABECERA SIDEBAR -->
-        <div class="p-4 border-b border-slate-700 flex items-center justify-between">
-          <div class="flex items-center space-x-2 sidebar-label">
-            <span class="text-2xl">✉️</span>
+        <!-- LOGO Y TOGGLE -->
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center space-x-3 sidebar-label">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-base">✉️</div>
             <div>
-              <h2 class="font-bold text-slate-100 text-sm leading-tight">BaseCero</h2>
-              <span id="currentUserBadge" class="text-[11px] text-emerald-400 font-semibold block"></span>
+              <h2 class="font-black text-slate-100 text-sm tracking-wide">YNAB BaseCero</h2>
+              <span id="currentUserBadge" class="text-[10px] text-emerald-400 font-bold block uppercase tracking-wider"></span>
             </div>
           </div>
-          <button onclick="toggleSidebar()" class="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition" title="Colapsar / Expandir menú">
+          <button onclick="toggleSidebar()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-slate-100 transition" title="Colapsar / Desplegar menú">
             <span id="sidebarToggleIcon" class="text-xs font-bold">◀</span>
           </button>
         </div>
 
-        <!-- INDICADOR DE SYNC -->
-        <div class="px-4 py-2 border-b border-slate-700/60 bg-slate-900/40 flex items-center justify-between">
+        <!-- ESTADO DE SYNC -->
+        <div class="px-4 py-2 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
           <span id="syncStatusBadge" class="text-[10px] text-slate-400 font-mono">🟢 Conectado</span>
-          <button onclick="manualSyncFromDrive()" class="text-slate-400 hover:text-emerald-400 text-[11px] font-semibold" title="Sincronizar ahora">🔄 Sync</button>
+          <button onclick="manualSyncFromDrive()" class="text-slate-400 hover:text-emerald-400 text-[11px] font-bold" title="Forzar Sincronización">🔄 Sync</button>
         </div>
 
         <!-- SELECTOR DE PLAN -->
         <div class="p-3">
-          <div class="bg-slate-900 p-1 rounded-xl border border-slate-700 flex flex-col gap-1">
+          <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex flex-col gap-1">
             <button id="planComunBtn" onclick="switchPlan('comun')" class="w-full text-left px-3 py-2 text-xs font-bold rounded-lg transition flex items-center gap-2">
               <span>🏠</span> <span class="sidebar-label">Plan Común</span>
             </button>
@@ -99,27 +104,27 @@
           </div>
         </div>
 
-        <!-- NAVEGACIÓN PRINCIPAL -->
+        <!-- MENU DE NAVEGACIÓN -->
         <nav class="p-3 space-y-1">
           <button onclick="showTab('dashboard')" id="navBtn-dashboard" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30">
-            <span>📊</span> <span class="sidebar-label">Presupuesto & Cuentas</span>
+            <span>📊</span> <span class="sidebar-label">Presupuesto</span>
           </button>
-          <button onclick="showTab('transactions')" id="navBtn-transactions" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50">
+          <button onclick="showTab('transactions')" id="navBtn-transactions" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
             <span>📝</span> <span class="sidebar-label">Transacciones</span>
           </button>
-          <button onclick="showTab('debts')" id="navBtn-debts" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50">
-            <span>💳</span> <span class="sidebar-label">Deudas & Préstamos</span>
+          <button onclick="showTab('debts')" id="navBtn-debts" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+            <span>💳</span> <span class="sidebar-label">Préstamos & Deudas</span>
           </button>
-          <button onclick="showTab('shopping')" id="navBtn-shopping" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50">
+          <button onclick="showTab('shopping')" id="navBtn-shopping" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
             <span>🛒</span> <span class="sidebar-label">Lista de Compra</span>
           </button>
         </nav>
 
-        <!-- RESUMEN DE CUENTAS EN SIDEBAR -->
+        <!-- CUENTAS BANCARIAS EN SIDEBAR -->
         <div class="p-3 sidebar-label">
-          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/70 space-y-2">
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
             <div class="flex justify-between items-center text-xs">
-              <span class="text-slate-400 font-bold uppercase text-[10px]">Cuentas</span>
+              <span class="text-slate-400 font-bold uppercase text-[10px] tracking-wider">Cuentas Bancarias</span>
               <button onclick="openAccountModal()" class="text-emerald-400 hover:underline text-[11px] font-bold">+ Nueva</button>
             </div>
             <div id="sidebarAccountsList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
@@ -127,89 +132,99 @@
         </div>
       </div>
 
-      <!-- BOTÓN SALIR -->
-      <div class="p-3 border-t border-slate-700">
-        <button onclick="logout()" class="w-full text-left px-3 py-2 rounded-xl font-semibold text-xs text-slate-400 hover:text-red-400 hover:bg-slate-700/40 flex items-center gap-2">
+      <!-- BOTÓN LOGOUT -->
+      <div class="p-3 border-t border-slate-800">
+        <button onclick="logout()" class="w-full text-left px-3 py-2 rounded-xl font-semibold text-xs text-slate-400 hover:text-red-400 hover:bg-slate-800/60 flex items-center gap-2">
           <span>🚪</span> <span class="sidebar-label">Cerrar Sesión</span>
         </button>
       </div>
     </aside>
 
-    <!-- CABECERA MÓVIL (SOLO SMARTPHONES) -->
-    <header class="bg-slate-800 border-b border-slate-700 p-3 md:hidden flex justify-between items-center sticky top-0 z-30">
+    <!-- CABECERA MÓVIL -->
+    <header class="bg-slate-900 border-b border-slate-800 p-3 md:hidden flex justify-between items-center sticky top-0 z-30">
       <div class="flex items-center space-x-2">
         <span class="text-xl">✉️</span>
         <span class="font-bold text-xs text-slate-200">BaseCero</span>
         <span id="mobileSyncBadge" class="text-[9px] text-slate-400 font-mono">🟢</span>
       </div>
       <div class="flex items-center space-x-2">
-        <button id="mobilePlanBtn" onclick="toggleMobilePlan()" class="text-[11px] bg-slate-900 border border-slate-700 px-2 py-1 rounded-lg font-bold text-emerald-400">🏠 Común</button>
+        <button id="mobilePlanBtn" onclick="toggleMobilePlan()" class="text-[11px] bg-slate-950 border border-slate-800 px-2 py-1 rounded-lg font-bold text-emerald-400">🏠 Común</button>
         <button onclick="logout()" class="text-xs text-slate-400">🚪</button>
       </div>
     </header>
 
-    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
-    <main class="flex-1 p-4 md:p-6 max-w-5xl mx-auto w-full pb-20 md:pb-6">
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 p-4 md:p-6 max-w-6xl mx-auto w-full pb-24 md:pb-6 overflow-y-auto">
       
-      <!-- BANNER LISTO PARA ASIGNAR STYLE YNAB -->
-      <div id="rtaBanner" onclick="openQuickAssignModal()" class="bg-slate-800 border rounded-2xl p-5 mb-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-emerald-400 transition group" title="Haz clic para asignar dinero sobrante">
+      <!-- HERO BANNER: READY TO ASSIGN (ESTILO YNAB) -->
+      <div id="rtaBanner" onclick="openQuickAssignModal()" class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-emerald-500/40 rounded-2xl p-5 mb-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-emerald-400 transition group">
         <div>
-          <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-emerald-300">Metodología YNAB • Presupuesto Base Cero</span>
-          <h3 class="text-lg font-bold text-slate-100">Listo para Asignar (Ready to Assign)</h3>
-          <p id="rtaMessage" class="text-xs text-slate-400 mt-0.5"></p>
+          <span class="text-[10px] font-black uppercase tracking-widest text-emerald-400">Regla 1 YNAB • Asigna cada euro un trabajo</span>
+          <h3 class="text-lg font-extrabold text-slate-100 mt-0.5">Listo para Asignar (Ready to Assign)</h3>
+          <p id="rtaMessage" class="text-xs text-slate-400 mt-1"></p>
         </div>
         <div class="text-center md:text-right">
-          <div id="rtaAmount" class="text-4xl font-black text-emerald-400">0,00 €</div>
-          <span class="inline-block text-[11px] bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full font-bold mt-1 group-hover:bg-emerald-600 group-hover:text-white transition">Asignar Dinero ⚡</span>
+          <div id="rtaAmount" class="text-4xl font-black text-emerald-400 tracking-tight">0,00 €</div>
+          <span class="inline-block text-[11px] bg-emerald-500 text-slate-950 font-black px-4 py-1 rounded-full mt-2 group-hover:scale-105 transition shadow-lg">Asignar Dinero ⚡</span>
         </div>
       </div>
 
-      <!-- PESTAÑA 1: DASHBOARD / SOBRES Y CUENTAS -->
+      <!-- PESTAÑA 1: PRESUPUESTO & SOBRES -->
       <div id="tab-dashboard" class="space-y-6">
         
-        <!-- RESUMEN TOTAL DE CUENTAS EN MÓVIL / ESCRITORIO -->
-        <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 shadow-md">
+        <!-- RESUMEN BANCOS -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-md">
           <div class="flex justify-between items-center cursor-pointer" onclick="toggleAccountsCollapse()">
             <h4 class="text-xs font-bold text-slate-300 flex items-center gap-2">
-              <span>🏛️ Total en Cuentas Bancarias:</span>
+              <span>🏛️ Total en Bancos:</span>
               <span id="totalAccountsBalance" class="text-emerald-400 font-extrabold text-sm"></span>
             </h4>
             <div class="flex items-center space-x-2">
-              <button onclick="event.stopPropagation(); openAccountModal()" class="bg-slate-700 hover:bg-slate-600 text-[11px] text-slate-200 px-2.5 py-1 rounded-lg font-bold">+ Cuenta</button>
+              <button onclick="event.stopPropagation(); openAccountModal()" class="bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 px-2.5 py-1 rounded-lg font-bold">+ Cuenta</button>
               <span id="accountsToggleIcon" class="text-slate-400 text-xs">▼</span>
             </div>
           </div>
           <div id="accountsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 hidden"></div>
         </div>
 
-        <!-- CONTENEDOR EN UNA SOLA COLUMNA VERTICAL DE CATEGORÍAS COLAPSABLES -->
-        <div class="bg-slate-800 p-4 md:p-5 rounded-2xl border border-slate-700 shadow-md">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-slate-700 pb-3">
+        <!-- SECCIÓN DE SOBRES Y CATEGORÍAS (COLUMNA ÚNICA + ACORDEÓN) -->
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-lg overflow-hidden">
+          
+          <!-- ACCIONES CABECERA -->
+          <div class="p-4 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h4 class="text-sm font-bold text-slate-200">✉️ Categorías y Sobres</h4>
-              <p class="text-[11px] text-slate-400">Haz clic en la flecha de cualquier categoría para colapsarla o desplegarla.</p>
+              <h4 class="text-sm font-extrabold text-slate-100">✉️ Categorías y Presupuesto por Sobres</h4>
+              <p class="text-[11px] text-slate-400">Estructura en columna única. Haz clic en cada categoría para desplegar u ocultar.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="openCategoryModal()" class="bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 px-3 py-1.5 rounded-lg font-bold">+ Categoría</button>
-              <button onclick="openMoveMoneyModal()" class="bg-slate-700 hover:bg-slate-600 text-xs text-emerald-300 px-3 py-1.5 rounded-lg font-bold">🔄 Reajustar Sobres</button>
-              <button onclick="openEnvelopeModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs text-white px-3 py-1.5 rounded-lg font-bold">+ Nuevo Sobre</button>
+              <button onclick="openCategoryModal()" class="bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 px-3 py-1.5 rounded-xl font-bold border border-slate-700">+ Categoría</button>
+              <button onclick="openMoveMoneyModal()" class="bg-slate-800 hover:bg-slate-700 text-xs text-emerald-400 px-3 py-1.5 rounded-xl font-bold border border-slate-700">🔄 Mover Dinero</button>
+              <button onclick="openEnvelopeModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs text-white px-3 py-1.5 rounded-xl font-bold shadow-md">+ Nuevo Sobre</button>
             </div>
           </div>
 
-          <!-- LISTA EN ÚNICA COLUMNA VERTICAL -->
-          <div id="categoriesContainer" class="flex flex-col space-y-4"></div>
+          <!-- ENCABEZADO DE TABLA ESTILO YNAB -->
+          <div class="hidden md:grid grid-cols-12 gap-2 px-4 py-2 bg-slate-950 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-800">
+            <div class="col-span-5">Categoría / Sobre</div>
+            <div class="col-span-2 text-right">Asignado</div>
+            <div class="col-span-2 text-right">Gastado</div>
+            <div class="col-span-3 text-right">Disponible</div>
+          </div>
+
+          <!-- LISTA DE CATEGORÍAS Y SOBRES -->
+          <div id="categoriesContainer" class="divide-y divide-slate-800"></div>
         </div>
 
-        <!-- GRÁFICOS E INFORMES -->
-        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
+        <!-- INFORMES Y GRÁFICOS -->
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-lg">
           <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
             <div class="flex items-center space-x-2">
-              <h4 class="text-sm font-bold text-slate-300">📈 Análisis Visual</h4>
-              <button onclick="openChartFilterModal()" class="text-slate-400 hover:text-emerald-400 text-xs bg-slate-900 p-1.5 rounded-lg border border-slate-700">⚙️ Filtrar Sobres</button>
+              <h4 class="text-sm font-bold text-slate-200">📈 Informes & Análisis YNAB</h4>
+              <button onclick="openChartFilterModal()" class="text-slate-400 hover:text-emerald-400 text-xs bg-slate-950 p-1.5 rounded-lg border border-slate-800">⚙️ Filtrar Sobres</button>
             </div>
-            <div class="space-x-1 bg-slate-900 p-1 rounded-lg border border-slate-700 text-xs">
-              <button id="chartBtnBar" onclick="switchChartType('bar')" class="px-2.5 py-1 rounded font-bold bg-emerald-600 text-white">📊 Barras</button>
-              <button id="chartBtnPie" onclick="switchChartType('doughnut')" class="px-2.5 py-1 rounded font-bold text-slate-400 hover:text-slate-200">🍩 Categorías</button>
+            <div class="space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+              <button id="chartBtnBar" onclick="switchChartType('bar')" class="px-3 py-1 rounded-lg font-bold bg-emerald-600 text-white">📊 Barras</button>
+              <button id="chartBtnPie" onclick="switchChartType('doughnut')" class="px-3 py-1 rounded-lg font-bold text-slate-400 hover:text-slate-200">🍩 Categorías</button>
             </div>
           </div>
           <div class="h-64">
@@ -220,64 +235,64 @@
 
       <!-- PESTAÑA 2: TRANSACCIONES -->
       <div id="tab-transactions" class="hidden space-y-6">
-        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
-          <h4 id="txFormTitle" class="text-sm font-bold text-slate-300 mb-3">📝 Nueva Transacción</h4>
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-md">
+          <h4 id="txFormTitle" class="text-sm font-bold text-slate-200 mb-3">📝 Nueva Transacción</h4>
           <input type="hidden" id="txEditId">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs mb-3">
             <div>
               <label class="block text-slate-400 mb-1">Tipo</label>
-              <select id="txType" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+              <select id="txType" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200">
                 <option value="gasto">Salida (Gasto)</option>
                 <option value="ingreso">Entrada (Ingreso)</option>
               </select>
             </div>
             <div>
               <label class="block text-slate-400 mb-1">Importe (€)</label>
-              <input type="text" id="txAmount" placeholder="0,00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+              <input type="text" id="txAmount" placeholder="0,00" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200">
             </div>
             <div>
               <label class="block text-slate-400 mb-1">Fecha</label>
-              <input type="date" id="txDate" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+              <input type="date" id="txDate" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200">
             </div>
             <div>
-              <label class="block text-slate-400 mb-1">Cuenta</label>
-              <select id="txAccount" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"></select>
+              <label class="block text-slate-400 mb-1">Cuenta Bancaria</label>
+              <select id="txAccount" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200"></select>
             </div>
             <div>
               <label class="block text-slate-400 mb-1">Sobre Asignado</label>
-              <select id="txEnvelope" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"></select>
+              <select id="txEnvelope" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200"></select>
             </div>
             <div>
               <label class="block text-slate-400 mb-1">Tercero / Establecimiento</label>
-              <input type="text" id="txPayee" list="payeeDatalist" placeholder="Ej: Mercadona / Gasolinera" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+              <input type="text" id="txPayee" list="payeeDatalist" placeholder="Ej: Mercadona / Gasolinera" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200">
               <datalist id="payeeDatalist"></datalist>
             </div>
           </div>
           <div class="flex space-x-2">
-            <button onclick="saveTransaction()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs text-white font-bold py-2.5 rounded-lg transition">Guardar Movimiento</button>
-            <button id="cancelEditTxBtn" onclick="resetTxForm()" class="hidden bg-slate-700 hover:bg-slate-600 text-xs text-slate-300 font-bold px-4 py-2.5 rounded-lg">Cancelar</button>
+            <button onclick="saveTransaction()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs text-white font-bold py-2.5 rounded-xl transition">Guardar Movimiento</button>
+            <button id="cancelEditTxBtn" onclick="resetTxForm()" class="hidden bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-bold px-4 py-2.5 rounded-xl">Cancelar</button>
           </div>
         </div>
 
-        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-md">
           <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-            <h4 class="text-sm font-bold text-slate-300">Histórico de Transacciones</h4>
-            <input type="text" id="txSearchInput" oninput="renderTransactionsTable()" placeholder="🔍 Buscar por tercero, sobre, cuenta..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 w-full md:w-72">
+            <h4 class="text-sm font-bold text-slate-200">Histórico de Transacciones</h4>
+            <input type="text" id="txSearchInput" oninput="renderTransactionsTable()" placeholder="🔍 Buscar por tercero, sobre, cuenta..." class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 w-full md:w-72">
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-slate-300">
-              <thead class="bg-slate-900 text-slate-400 uppercase">
+              <thead class="bg-slate-950 text-slate-400 uppercase font-mono">
                 <tr>
-                  <th class="p-2">Fecha</th>
-                  <th class="p-2">Tipo</th>
-                  <th class="p-2">Cuenta</th>
-                  <th class="p-2">Sobre</th>
-                  <th class="p-2">Tercero</th>
-                  <th class="p-2 text-right">Importe</th>
-                  <th class="p-2 text-center">Acciones</th>
+                  <th class="p-2.5">Fecha</th>
+                  <th class="p-2.5">Tipo</th>
+                  <th class="p-2.5">Cuenta</th>
+                  <th class="p-2.5">Sobre</th>
+                  <th class="p-2.5">Tercero</th>
+                  <th class="p-2.5 text-right">Importe</th>
+                  <th class="p-2.5 text-center">Acciones</th>
                 </tr>
               </thead>
-              <tbody id="txTableBody" class="divide-y divide-slate-700"></tbody>
+              <tbody id="txTableBody" class="divide-y divide-slate-800"></tbody>
             </table>
           </div>
         </div>
@@ -285,10 +300,10 @@
 
       <!-- PESTAÑA 3: DEUDAS -->
       <div id="tab-debts" class="hidden space-y-6">
-        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-md">
           <div class="flex justify-between items-center mb-4">
-            <h4 class="text-sm font-bold text-slate-300">💳 Control de Deudas y Préstamos</h4>
-            <button onclick="openDebtModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs text-white px-3 py-1.5 rounded-lg font-bold">+ Nuevo Préstamo</button>
+            <h4 class="text-sm font-bold text-slate-200">💳 Control de Deudas y Préstamos</h4>
+            <button onclick="openDebtModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs text-white px-3 py-1.5 rounded-xl font-bold">+ Nuevo Préstamo</button>
           </div>
           <div id="debtsContainer" class="space-y-3"></div>
         </div>
@@ -296,12 +311,12 @@
 
       <!-- PESTAÑA 4: LISTA COMPRA -->
       <div id="tab-shopping" class="hidden space-y-6">
-        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
-          <h4 class="text-sm font-bold text-slate-300 mb-1">🛒 Lista de la Compra Compartida</h4>
-          <p class="text-xs text-slate-400 mb-4">Sincronización instantánea entre móviles con control de fechas.</p>
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-md">
+          <h4 class="text-sm font-bold text-slate-200 mb-1">🛒 Lista de la Compra Compartida</h4>
+          <p class="text-xs text-slate-400 mb-4">Sincronización instantánea entre móviles.</p>
           
-          <form onsubmit="event.prevent(); addShoppingItem();" class="flex gap-2 mb-4">
-            <input type="text" id="shoppingInput" placeholder="Ej: Leche, Manzanas, Papel de cocina..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+          <form onsubmit="event.preventDefault(); addShoppingItem();" class="flex gap-2 mb-4">
+            <input type="text" id="shoppingInput" placeholder="Ej: Leche, Papel de cocina, Fruta..." class="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
             <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 rounded-xl text-xs transition">Añadir ➕</button>
           </form>
 
@@ -316,8 +331,8 @@
 
     </main>
 
-    <!-- NAVEGACIÓN INFERIOR FIJA PARA SMARTPHONES -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-800 border-t border-slate-700 flex justify-around p-2 z-40">
+    <!-- BARRA INFERIOR MÓVIL -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 flex justify-around p-2 z-40">
       <button onclick="showTab('dashboard')" id="mTab-dashboard" class="flex flex-col items-center p-1 text-emerald-400">
         <span class="text-lg">📊</span>
         <span class="text-[10px] font-bold">Sobres</span>
@@ -337,176 +352,175 @@
     </nav>
   </div>
 
-  <!-- MODALES COMPLEMENTARIOS -->
-  <div id="quickAssignModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4">
+  <!-- MODALES -->
+  <div id="quickAssignModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4">
       <h3 class="text-base font-bold text-emerald-400">⚡ Asignar Fondos Disponibles</h3>
       <p class="text-xs text-slate-300">Disponible para asignar: <strong id="quickAssignAvailableLabel" class="text-emerald-400">0,00 €</strong></p>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Selecciona el Sobre Destino</label>
-        <select id="quickAssignTargetEnv" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200"></select>
+        <select id="quickAssignTargetEnv" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200"></select>
       </div>
       <div>
         <div class="flex justify-between items-center mb-1">
           <label class="block text-xs text-slate-400">Importe a Asignar (€)</label>
-          <button onclick="fillAllAvailableQuickAssign()" class="text-[11px] text-emerald-400 hover:underline">Asignar todo</button>
+          <button onclick="fillAllAvailableQuickAssign()" class="text-[11px] text-emerald-400 hover:underline font-bold">Asignar todo</button>
         </div>
-        <input type="text" id="quickAssignAmount" placeholder="0,00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="quickAssignAmount" placeholder="0,00" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div class="flex space-x-2 pt-2">
-        <button onclick="executeQuickAssign()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white">Confirmar Asignación</button>
-        <button onclick="closeModal('quickAssignModal')" class="flex-1 bg-slate-700 hover:bg-slate-600 text-xs font-bold py-2.5 rounded-lg text-slate-300">Cancelar</button>
+        <button onclick="executeQuickAssign()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-xl text-white">Confirmar Asignación</button>
+        <button onclick="closeModal('quickAssignModal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2.5 rounded-xl text-slate-300">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <div id="addAssignedModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4">
+  <div id="addAssignedModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4">
       <h3 id="addAssignedTitle" class="text-base font-bold text-emerald-400">➕ Añadir Fondos al Sobre</h3>
       <input type="hidden" id="addAssignedEnvId">
       <p class="text-xs text-slate-300">Asignado actual: <strong id="addAssignedCurrentLabel" class="text-slate-100">0,00 €</strong></p>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Cantidad a SUMAR (€)</label>
-        <input type="text" id="addAssignedAmount" placeholder="Ej: 50,00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="addAssignedAmount" placeholder="Ej: 50,00" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div class="flex space-x-2 pt-2">
-        <button onclick="executeAddAssigned()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white">Sumar Importe</button>
-        <button onclick="closeModal('addAssignedModal')" class="flex-1 bg-slate-700 hover:bg-slate-600 text-xs font-bold py-2.5 rounded-lg text-slate-300">Cancelar</button>
+        <button onclick="executeAddAssigned()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-xl text-white">Sumar Importe</button>
+        <button onclick="closeModal('addAssignedModal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2.5 rounded-xl text-slate-300">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <div id="chartFilterModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4">
+  <div id="chartFilterModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4">
       <h3 class="text-base font-bold text-emerald-400">⚙️ Filtrar Sobres en la Gráfica</h3>
       <p class="text-xs text-slate-400">Selecciona los sobres que deseas incluir en el análisis:</p>
       <div id="chartFilterList" class="max-h-60 overflow-y-auto space-y-2 pr-1"></div>
       <div class="flex space-x-2 pt-2">
-        <button onclick="saveChartFilter()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white">Guardar Filtro</button>
-        <button onclick="closeModal('chartFilterModal')" class="flex-1 bg-slate-700 hover:bg-slate-600 text-xs font-bold py-2.5 rounded-lg text-slate-300">Cancelar</button>
+        <button onclick="saveChartFilter()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-xl text-white">Guardar Filtro</button>
+        <button onclick="closeModal('chartFilterModal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2.5 rounded-xl text-slate-300">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <div id="categoryModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4">
+  <div id="categoryModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4">
       <h3 id="catModalTitle" class="text-base font-bold text-emerald-400">Nueva Categoría</h3>
       <input type="hidden" id="catModalId">
       <div>
         <label class="block text-xs text-slate-400 mb-1">Nombre de Categoría</label>
-        <input type="text" id="catModalName" placeholder="Ej: Básicos / Extras / Ahorros" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="catModalName" placeholder="Ej: Básicos & Fijos / Extras" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div class="flex space-x-2 pt-2">
-        <button onclick="saveCategory()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white">Guardar</button>
-        <button onclick="closeModal('categoryModal')" class="flex-1 bg-slate-700 hover:bg-slate-600 text-xs font-bold py-2.5 rounded-lg text-slate-300">Cancelar</button>
+        <button onclick="saveCategory()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-xl text-white">Guardar</button>
+        <button onclick="closeModal('categoryModal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2.5 rounded-xl text-slate-300">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <div id="envelopeModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4">
+  <div id="envelopeModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4">
       <h3 id="envModalTitle" class="text-base font-bold text-emerald-400">Editar Sobre</h3>
       <input type="hidden" id="envModalId">
       <div>
         <label class="block text-xs text-slate-400 mb-1">Categoría Padre</label>
-        <select id="envModalCategory" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200"></select>
+        <select id="envModalCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200"></select>
       </div>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Nombre del Sobre</label>
-        <input type="text" id="envModalName" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="envModalName" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Dinero Asignado (€)</label>
-        <input type="text" id="envModalAssigned" placeholder="0,00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="envModalAssigned" placeholder="0,00" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="block text-xs text-slate-400 mb-1">Objetivo / Goal (€)</label>
-          <input type="text" id="envModalGoal" placeholder="500,00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+          <input type="text" id="envModalGoal" placeholder="500,00" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Fecha Límite</label>
-          <input type="date" id="envModalGoalDate" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+          <input type="date" id="envModalGoalDate" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
         </div>
       </div>
       <div class="flex space-x-2 pt-2">
-        <button onclick="saveEnvelope()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white">Guardar</button>
-        <button onclick="closeModal('envelopeModal')" class="flex-1 bg-slate-700 hover:bg-slate-600 text-xs font-bold py-2.5 rounded-lg text-slate-300">Cancelar</button>
+        <button onclick="saveEnvelope()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-xl text-white">Guardar</button>
+        <button onclick="closeModal('envelopeModal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2.5 rounded-xl text-slate-300">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <div id="accountModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4">
+  <div id="accountModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4">
       <h3 id="accModalTitle" class="text-base font-bold text-emerald-400">Gestión de Cuenta</h3>
       <input type="hidden" id="accModalId">
       <div>
         <label class="block text-xs text-slate-400 mb-1">Nombre de la Cuenta / Fondo</label>
-        <input type="text" id="accModalName" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="accModalName" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Saldo Actual (€)</label>
-        <input type="text" id="accModalBalance" placeholder="0,00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="accModalBalance" placeholder="0,00" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div class="flex space-x-2 pt-2">
-        <button onclick="saveAccount()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white">Guardar</button>
-        <button onclick="closeModal('accountModal')" class="flex-1 bg-slate-700 hover:bg-slate-600 text-xs font-bold py-2.5 rounded-lg text-slate-300">Cancelar</button>
+        <button onclick="saveAccount()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-xl text-white">Guardar</button>
+        <button onclick="closeModal('accountModal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2.5 rounded-xl text-slate-300">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <div id="moveMoneyModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4">
-      <h3 class="text-base font-bold text-emerald-400">🔄 Reajustar Sobres</h3>
+  <div id="moveMoneyModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4">
+      <h3 class="text-base font-bold text-emerald-400">🔄 Mover Dinero Entre Sobres</h3>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Desde el Sobre (Origen)</label>
-        <select id="moveFromEnv" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200"></select>
+        <select id="moveFromEnv" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200"></select>
       </div>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Hacia el Sobre (Destino)</label>
-        <select id="moveToEnv" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200"></select>
+        <select id="moveToEnv" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200"></select>
       </div>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Importe a Mover (€)</label>
-        <input type="text" id="moveAmount" placeholder="0,00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="moveAmount" placeholder="0,00" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div class="flex space-x-2 pt-2">
-        <button onclick="executeMoveMoney()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white">Transferir Fondos</button>
-        <button onclick="closeModal('moveMoneyModal')" class="flex-1 bg-slate-700 hover:bg-slate-600 text-xs font-bold py-2.5 rounded-lg text-slate-300">Cancelar</button>
+        <button onclick="executeMoveMoney()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-xl text-white">Transferir Fondos</button>
+        <button onclick="closeModal('moveMoneyModal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2.5 rounded-xl text-slate-300">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <div id="debtModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4">
+  <div id="debtModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4">
       <h3 id="debtModalTitle" class="text-base font-bold text-emerald-400">Añadir Préstamo</h3>
       <input type="hidden" id="debtModalId">
       <div>
         <label class="block text-xs text-slate-400 mb-1">Concepto / Nombre del Préstamo</label>
-        <input type="text" id="debtModalName" placeholder="Ej: Préstamo Coche" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="debtModalName" placeholder="Ej: Préstamo Coche" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Capital Pendiente Total (€)</label>
-        <input type="text" id="debtModalBalance" placeholder="10000,00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="debtModalBalance" placeholder="10000,00" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Cuota Mensual (€)</label>
-        <input type="text" id="debtModalPayment" placeholder="600,00" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200">
+        <input type="text" id="debtModalPayment" placeholder="600,00" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200">
       </div>
       <div class="flex space-x-2 pt-2">
-        <button onclick="saveDebt()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white">Guardar</button>
-        <button onclick="closeModal('debtModal')" class="flex-1 bg-slate-700 hover:bg-slate-600 text-xs font-bold py-2.5 rounded-lg text-slate-300">Cancelar</button>
+        <button onclick="saveDebt()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-xl text-white">Guardar</button>
+        <button onclick="closeModal('debtModal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2.5 rounded-xl text-slate-300">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <!-- SCRIPT LÓGICO -->
+  <!-- LÓGICA JAVASCRIPT -->
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(err => console.log('SW reg error', err));
     }
 
-    // ⚠️ PEGA AQUÍ TU URL DE APPS SCRIPT
     const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwSar31q77Y1rk2EQ6jT3lVUS_Yi2NeVdmhB3GYwJiDibpneO-KryRjnwyRGhvMYiWb/exec";
 
     const USERS = {
@@ -674,14 +688,14 @@
 
       db.comun.categories = JSON.parse(JSON.stringify(defaultCats));
       db.comun.accounts = [
-        { id: 'c1', name: 'Cuenta Banco Compartida 1', balance: 2500 },
-        { id: 'c2', name: 'Cuenta Banco Compartida 2', balance: 1200 },
-        { id: 'c3', name: 'Metálico Compartido', balance: 150 }
+        { id: 'c1', name: 'Cuenta Banco Compartida', balance: 2500 },
+        { id: 'c2', name: 'Tarjeta Crédito', balance: 1200 },
+        { id: 'c3', name: 'Metálico', balance: 150 }
       ];
       db.comun.envelopes = [
         { id: 'e1', categoryId: 'cat_basicos', name: 'Supermercado', assigned: 400, spent: 180, goal: 500 },
         { id: 'e2', categoryId: 'cat_basicos', name: 'Gasolina', assigned: 150, spent: 60, goal: 200 },
-        { id: 'e3', categoryId: 'cat_extras', name: 'Cenas & Ocio Familiar', assigned: 200, spent: 120, goal: 250 },
+        { id: 'e3', categoryId: 'cat_extras', name: 'Cenas & Salidas', assigned: 200, spent: 120, goal: 250 },
         { id: 'e4', categoryId: 'cat_ahorros', name: 'Fondo Vacaciones 2027', assigned: 100, spent: 0, goal: 1200, goalDate: '2027-08-12' }
       ];
       db.comun.debts = [{ id: 'd1', name: 'Préstamo Coche', totalAmount: 10000, monthlyPayment: 600, remainingBalance: 8400 }];
@@ -782,28 +796,28 @@
       rtaAmount.innerText = formatEuro(currentRtaCalculated);
 
       if (currentRtaCalculated === 0) {
-        rtaBanner.className = "bg-slate-800 border border-emerald-500 rounded-2xl p-5 mb-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-emerald-300 transition group";
-        rtaMessage.innerText = "¡Excelente! Cada euro en tus cuentas tiene una función asignada.";
+        rtaBanner.className = "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-emerald-500/50 rounded-2xl p-5 mb-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-emerald-400 transition group";
+        rtaMessage.innerText = "¡Perfecto! Todo tu dinero disponible tiene un objetivo claro.";
       } else if (currentRtaCalculated > 0) {
-        rtaBanner.className = "bg-slate-800 border border-blue-500 rounded-2xl p-5 mb-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-blue-300 transition group";
-        rtaMessage.innerText = "Fondos disponibles en cuentas pendientes de asignar a tus sobres.";
+        rtaBanner.className = "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-blue-500/50 rounded-2xl p-5 mb-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-blue-400 transition group";
+        rtaMessage.innerText = "Tienes fondos sin asignar en tus cuentas bancarias. Haz clic para repartir.";
       } else {
-        rtaBanner.className = "bg-slate-800 border border-red-500 rounded-2xl p-5 mb-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-red-300 transition group";
-        rtaMessage.innerText = "¡Atención! Has asignado más dinero en sobres del que posees en cuentas.";
+        rtaBanner.className = "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-red-500/50 rounded-2xl p-5 mb-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-red-400 transition group";
+        rtaMessage.innerText = "¡Atención! Has asignado más dinero en sobres del que tienes en tus cuentas.";
       }
 
-      // SIDEBAR LISTA DE CUENTAS
+      // SIDEBAR LISTA CUENTAS
       document.getElementById('sidebarAccountsList').innerHTML = data.accounts.map(a => `
-        <div class="flex justify-between items-center text-slate-300 py-0.5 border-b border-slate-800/80 last:border-0">
+        <div class="flex justify-between items-center text-slate-300 py-1 border-b border-slate-900/60 last:border-0">
           <span class="truncate pr-1">${a.name}</span>
           <span class="font-mono font-bold ${a.balance >= 0 ? 'text-emerald-400' : 'text-red-400'}">${formatEuro(a.balance)}</span>
         </div>
       `).join('');
 
-      // CUENTAS GRID
+      // GRID CUENTAS
       document.getElementById('totalAccountsBalance').innerText = formatEuro(totalBankMoney);
       document.getElementById('accountsGrid').innerHTML = data.accounts.map(a => `
-        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex justify-between items-center">
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
           <div>
             <span class="text-slate-400 text-xs block font-semibold">${a.name}</span>
             <span class="text-base font-bold text-slate-100">${formatEuro(a.balance)}</span>
@@ -815,7 +829,7 @@
         </div>
       `).join('');
 
-      // CATEGORÍAS Y SOBRES EN ÚNICA COLUMNA VERTICAL Y COLAPSABLES
+      // TABLA DE CATEGORÍAS Y SOBRES YNAB REAL (ALINEADA Y EN COLUMNA ÚNICA)
       const catContainer = document.getElementById('categoriesContainer');
       catContainer.innerHTML = data.categories.map(cat => {
         const catEnvelopes = data.envelopes.filter(e => e.categoryId === cat.id || (!e.categoryId && cat.id === 'cat_basicos'));
@@ -825,32 +839,30 @@
         const catAvailable = catAssigned - catSpent;
 
         return `
-          <div class="bg-slate-900/80 rounded-xl border border-slate-700/80 overflow-hidden transition-all">
-            <!-- ENCABEZADO DE CATEGORÍA COLAPSABLE -->
-            <div class="p-4 bg-slate-800/60 border-b border-slate-700/70 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-slate-800 transition" onclick="toggleCategoryCollapse('${cat.id}')">
+          <div class="bg-slate-900">
+            <!-- CABECERA CATEGORÍA DE ANCHO COMPLETO -->
+            <div class="px-4 py-3 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition" onclick="toggleCategoryCollapse('${cat.id}')">
               <div class="flex items-center space-x-3">
-                <span class="text-slate-400 font-bold text-xs">${isCollapsed ? '►' : '▼'}</span>
-                <div>
-                  <h5 class="font-bold text-slate-100 text-sm flex items-center gap-2">
-                    📁 <span>${cat.name}</span>
-                    <span class="text-xs text-slate-400 font-normal">(${catEnvelopes.length} sobres)</span>
-                  </h5>
-                </div>
+                <span class="text-slate-400 font-bold text-xs w-4">${isCollapsed ? '►' : '▼'}</span>
+                <h5 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                  <span>📁 ${cat.name}</span>
+                  <span class="text-xs text-slate-500 font-normal">(${catEnvelopes.length})</span>
+                </h5>
               </div>
-              <div class="flex items-center space-x-3 text-xs">
-                <span class="font-bold ${catAvailable >= 0 ? 'text-emerald-400' : 'text-red-400'}">
+              <div class="flex items-center space-x-4">
+                <span class="text-xs font-mono font-bold ${catAvailable >= 0 ? 'text-emerald-400' : 'text-red-400'}">
                   Disponible: ${formatEuro(catAvailable)}
                 </span>
                 <div class="space-x-1">
-                  <button onclick="event.stopPropagation(); openCategoryModal('${cat.id}')" class="text-slate-400 hover:text-emerald-400 p-1">✏️</button>
-                  <button onclick="event.stopPropagation(); deleteCategory('${cat.id}')" class="text-slate-400 hover:text-red-400 p-1">🗑️</button>
+                  <button onclick="event.stopPropagation(); openCategoryModal('${cat.id}')" class="text-slate-500 hover:text-emerald-400 p-1">✏️</button>
+                  <button onclick="event.stopPropagation(); deleteCategory('${cat.id}')" class="text-slate-500 hover:text-red-400 p-1">🗑️</button>
                 </div>
               </div>
             </div>
 
-            <!-- SOBRES EN LA CATEGORÍA -->
-            <div class="p-3 space-y-2 ${isCollapsed ? 'hidden' : ''}">
-              ${catEnvelopes.length === 0 ? '<p class="text-xs text-slate-500 italic p-2">Sin sobres asignados a esta categoría.</p>' : ''}
+            <!-- SOBRES ALINEADOS ESTILO FILA/TABLA -->
+            <div class="${isCollapsed ? 'hidden' : ''} divide-y divide-slate-800/60">
+              ${catEnvelopes.length === 0 ? '<p class="text-xs text-slate-500 italic p-3 text-center">Sin sobres en esta categoría.</p>' : ''}
               ${catEnvelopes.map(e => {
                 const available = Number(e.assigned) - Number(e.spent);
                 const pct = e.goal ? Math.min(100, Math.round((Number(e.spent) / Number(e.goal)) * 100)) : 0;
@@ -864,33 +876,61 @@
                   monthsLeft = Math.max(1, monthsLeft);
                   const remainingNeeded = Math.max(0, Number(e.goal) - available);
                   const monthlyNeed = remainingNeeded / monthsLeft;
-                  goalCalcText = `<div class="text-[11px] text-emerald-300 font-semibold mt-1">🗓️ Meta: ${formatEuro(e.goal)} para ${formatDate(e.goalDate)} (~${formatEuro(monthlyNeed)}/mes)</div>`;
+                  goalCalcText = `<span class="text-[10px] text-emerald-400 block font-semibold">🗓️ Meta: ${formatEuro(e.goal)} (~${formatEuro(monthlyNeed)}/mes)</span>`;
                 }
 
                 return `
-                  <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-700/80 space-y-2 hover:border-slate-600 transition">
-                    <div class="flex justify-between items-center">
-                      <span class="font-bold text-slate-200 text-xs">${e.name}</span>
-                      <div class="flex items-center space-x-2">
-                        <span class="text-xs font-bold ${available >= 0 ? 'text-emerald-400' : 'text-red-400'}">
-                          Disponible: ${formatEuro(available)}
-                        </span>
-                        <button onclick="openEnvelopeModal('${e.id}')" class="text-slate-400 hover:text-emerald-400 text-xs" title="Editar sobre">✏️</button>
-                        <button onclick="deleteEnvelope('${e.id}')" class="text-slate-400 hover:text-red-400 text-xs" title="Borrar sobre">🗑️</button>
+                  <div class="px-4 py-3 hover:bg-slate-800/40 transition">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+                      
+                      <!-- SOBRE NOMBRE Y ACCIONES -->
+                      <div class="md:col-span-5 flex items-center justify-between">
+                        <div>
+                          <span class="font-bold text-slate-200 text-xs flex items-center gap-2">
+                            <span>${e.name}</span>
+                          </span>
+                          ${goalCalcText}
+                        </div>
+                        <div class="flex items-center space-x-1 md:hidden">
+                          <button onclick="openEnvelopeModal('${e.id}')" class="text-slate-400 hover:text-emerald-400 text-xs p-1">✏️</button>
+                          <button onclick="deleteEnvelope('${e.id}')" class="text-slate-400 hover:text-red-400 text-xs p-1">🗑️</button>
+                        </div>
+                      </div>
+
+                      <!-- ASIGNADO -->
+                      <div class="md:col-span-2 text-left md:text-right flex md:block items-center justify-between">
+                        <span class="text-[10px] text-slate-500 uppercase md:hidden">Asignado:</span>
+                        <div class="flex items-center justify-end space-x-1">
+                          <span class="text-xs font-mono text-slate-300">${formatEuro(e.assigned)}</span>
+                          <button onclick="openAddAssignedModal('${e.id}')" class="text-[10px] bg-slate-800 hover:bg-emerald-600 hover:text-white text-emerald-400 px-1.5 py-0.5 rounded border border-slate-700 font-bold transition" title="Sumar fondos">+ Sumar</button>
+                        </div>
+                      </div>
+
+                      <!-- GASTADO -->
+                      <div class="md:col-span-2 text-left md:text-right flex md:block items-center justify-between">
+                        <span class="text-[10px] text-slate-500 uppercase md:hidden">Gastado:</span>
+                        <span class="text-xs font-mono text-slate-400">${formatEuro(e.spent)}</span>
+                      </div>
+
+                      <!-- DISPONIBLE (PÍLDORA DE COLOR YNAB) -->
+                      <div class="md:col-span-3 text-right flex items-center justify-between md:justify-end space-x-2">
+                        <span class="text-[10px] text-slate-500 uppercase md:hidden">Disponible:</span>
+                        <div class="flex items-center space-x-2">
+                          <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold border ${available >= 0 ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-red-500/20 text-red-400 border-red-500/40'}">
+                            ${formatEuro(available)}
+                          </span>
+                          <div class="hidden md:flex items-center space-x-1">
+                            <button onclick="openEnvelopeModal('${e.id}')" class="text-slate-500 hover:text-emerald-400 text-xs p-1">✏️</button>
+                            <button onclick="deleteEnvelope('${e.id}')" class="text-slate-500 hover:text-red-400 text-xs p-1">🗑️</button>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    <div class="flex justify-between items-center text-[11px] text-slate-400">
-                      <div class="flex items-center space-x-1">
-                        <span>Asignado: ${formatEuro(e.assigned)}</span>
-                        <button onclick="openAddAssignedModal('${e.id}')" class="bg-emerald-900/60 hover:bg-emerald-600 text-emerald-300 hover:text-white px-1.5 py-0.5 rounded font-bold ml-1 text-[10px]" title="Sumar importe directo">➕ Sumar</button>
-                      </div>
-                      <span>Gastado: ${formatEuro(e.spent)}</span>
-                      ${e.goal && !e.goalDate ? `<span>Objetivo: ${formatEuro(e.goal)}</span>` : ''}
-                    </div>
-                    ${goalCalcText}
+
+                    <!-- BARRA DE OBJETIVO INTEGRADA -->
                     ${e.goal ? `
-                      <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                        <div class="bg-emerald-500 h-1.5 rounded-full" style="width: ${pct}%"></div>
+                      <div class="w-full bg-slate-950 rounded-full h-1 mt-2 overflow-hidden border border-slate-800">
+                        <div class="bg-emerald-500 h-1 rounded-full" style="width: ${pct}%"></div>
                       </div>
                     ` : ''}
                   </div>
@@ -913,17 +953,17 @@
       const debtsContainer = document.getElementById('debtsContainer');
       if (debtsContainer) {
         debtsContainer.innerHTML = data.debts.map(d => `
-          <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex justify-between items-center">
             <div>
               <h5 class="font-bold text-slate-200 text-sm">${d.name}</h5>
               <p class="text-xs text-slate-400">Cuota mensual: ${formatEuro(d.monthlyPayment)}/mes</p>
             </div>
             <div class="flex items-center space-x-3 text-right">
               <div>
-                <span class="text-xs text-slate-400 block">Pendiente</span>
-                <div class="text-base font-bold text-red-400">${formatEuro(d.remainingBalance)}</div>
+                <span class="text-xs text-slate-500 block">Pendiente</span>
+                <div class="text-base font-bold text-red-400 font-mono">${formatEuro(d.remainingBalance)}</div>
               </div>
-              <button onclick="deleteDebt('${d.id}')" class="text-slate-400 hover:text-red-400 text-xs">🗑️</button>
+              <button onclick="deleteDebt('${d.id}')" class="text-slate-500 hover:text-red-400 text-xs">🗑️</button>
             </div>
           </div>
         `).join('');
@@ -934,7 +974,7 @@
       renderChart();
     }
 
-    // LISTA DE LA COMPRA COMPARTIDA
+    // LISTA DE LA COMPRA
     function renderShoppingList() {
       const data = db[getActiveKey()];
       const list = data.shoppingList || [];
@@ -952,7 +992,7 @@
       }
 
       container.innerHTML = list.map(item => `
-        <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl border border-slate-700/80 ${item.done ? 'opacity-50' : ''}">
+        <div class="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800 ${item.done ? 'opacity-50' : ''}">
           <label class="flex items-center space-x-3 cursor-pointer flex-1 mr-2">
             <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShoppingItem('${item.id}')" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
             <span class="text-xs font-semibold ${item.done ? 'line-through text-slate-500' : 'text-slate-200'}">${item.text}</span>
@@ -999,7 +1039,7 @@
       renderShoppingList();
     }
 
-    // ASIGNACIÓN RÁPIDA
+    // MODALES Y OPERACIONES
     function openQuickAssignModal() {
       const data = db[getActiveKey()];
       if (data.envelopes.length === 0) return alert("Crea primero algún sobre.");
@@ -1033,7 +1073,6 @@
       }
     }
 
-    // SUMA DIRECTA EN SOBRE
     function openAddAssignedModal(envId) {
       const data = db[getActiveKey()];
       const env = data.envelopes.find(e => e.id === envId);
@@ -1062,14 +1101,13 @@
       }
     }
 
-    // FILTRAR SOBRES EN GRÁFICA
     function openChartFilterModal() {
       const data = db[getActiveKey()];
       const listContainer = document.getElementById('chartFilterList');
       const excluded = data.chartExcluded || [];
 
       listContainer.innerHTML = data.envelopes.map(e => `
-        <label class="flex items-center space-x-3 bg-slate-900 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
+        <label class="flex items-center space-x-3 bg-slate-950 p-2.5 rounded-xl border border-slate-800 cursor-pointer">
           <input type="checkbox" value="${e.id}" ${!excluded.includes(e.id) ? 'checked' : ''} class="chart-env-checkbox accent-emerald-500 w-4 h-4">
           <span class="text-xs text-slate-200 font-semibold">${e.name}</span>
           <span class="text-[11px] text-slate-400 ml-auto">(${formatEuro(e.assigned)})</span>
@@ -1121,16 +1159,16 @@
         const acc = data.accounts.find(a => a.id === t.account);
         const env = data.envelopes.find(e => e.id === t.envelope);
         return `
-          <tr class="hover:bg-slate-800/50">
-            <td class="p-2 font-mono">${formatDate(t.date)}</td>
-            <td class="p-2 font-semibold ${t.type === 'ingreso' ? 'text-emerald-400' : 'text-red-400'}">${t.type.toUpperCase()}</td>
-            <td class="p-2">${acc ? acc.name : '-'}</td>
-            <td class="p-2">${env ? env.name : '-'}</td>
-            <td class="p-2">${t.payee || '-'}</td>
-            <td class="p-2 text-right font-bold ${t.type === 'ingreso' ? 'text-emerald-400' : 'text-slate-200'}">${formatEuro(t.amount)}</td>
-            <td class="p-2 text-center space-x-1">
-              <button onclick="editTransaction('${t.id}')" class="text-slate-400 hover:text-emerald-400">✏️</button>
-              <button onclick="deleteTransaction('${t.id}')" class="text-slate-400 hover:text-red-400">🗑️</button>
+          <tr class="hover:bg-slate-800/40">
+            <td class="p-2.5 font-mono">${formatDate(t.date)}</td>
+            <td class="p-2.5 font-bold ${t.type === 'ingreso' ? 'text-emerald-400' : 'text-red-400'}">${t.type.toUpperCase()}</td>
+            <td class="p-2.5">${acc ? acc.name : '-'}</td>
+            <td class="p-2.5">${env ? env.name : '-'}</td>
+            <td class="p-2.5 font-semibold">${t.payee || '-'}</td>
+            <td class="p-2.5 text-right font-mono font-bold ${t.type === 'ingreso' ? 'text-emerald-400' : 'text-slate-200'}">${formatEuro(t.amount)}</td>
+            <td class="p-2.5 text-center space-x-1">
+              <button onclick="editTransaction('${t.id}')" class="text-slate-500 hover:text-emerald-400">✏️</button>
+              <button onclick="deleteTransaction('${t.id}')" class="text-slate-500 hover:text-red-400">🗑️</button>
             </td>
           </tr>
         `;
@@ -1140,11 +1178,11 @@
     function switchChartType(type) {
       currentChartType = type;
       document.getElementById('chartBtnBar').className = type === 'bar' 
-        ? 'px-2.5 py-1 rounded font-bold bg-emerald-600 text-white' 
-        : 'px-2.5 py-1 rounded font-bold text-slate-400 hover:text-slate-200';
+        ? 'px-3 py-1 rounded-lg font-bold bg-emerald-600 text-white' 
+        : 'px-3 py-1 rounded-lg font-bold text-slate-400 hover:text-slate-200';
       document.getElementById('chartBtnPie').className = type === 'doughnut' 
-        ? 'px-2.5 py-1 rounded font-bold bg-emerald-600 text-white' 
-        : 'px-2.5 py-1 rounded font-bold text-slate-400 hover:text-slate-200';
+        ? 'px-3 py-1 rounded-lg font-bold bg-emerald-600 text-white' 
+        : 'px-3 py-1 rounded-lg font-bold text-slate-400 hover:text-slate-200';
       renderChart();
     }
 
@@ -1164,17 +1202,17 @@
           data: {
             labels: visibleEnvelopes.map(e => e.name),
             datasets: [
-              { label: 'Asignado (€)', data: visibleEnvelopes.map(e => Number(e.assigned)), backgroundColor: '#059669' },
-              { label: 'Gastado (€)', data: visibleEnvelopes.map(e => Number(e.spent)), backgroundColor: '#dc2626' }
+              { label: 'Asignado (€)', data: visibleEnvelopes.map(e => Number(e.assigned)), backgroundColor: '#10b981' },
+              { label: 'Gastado (€)', data: visibleEnvelopes.map(e => Number(e.spent)), backgroundColor: '#ef4444' }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: '#cbd5e1' } } },
+            plugins: { legend: { labels: { color: '#94a3b8' } } },
             scales: {
-              x: { ticks: { color: '#94a3b8' } },
-              y: { ticks: { color: '#94a3b8' } }
+              x: { ticks: { color: '#64748b' } },
+              y: { ticks: { color: '#64748b' } }
             }
           }
         });
@@ -1208,7 +1246,6 @@
       }
     }
 
-    // CRUD CATEGORÍAS
     function openCategoryModal(id = null) {
       const data = db[getActiveKey()];
       document.getElementById('catModalId').value = id || '';
@@ -1250,7 +1287,6 @@
       render();
     }
 
-    // CRUD SOBRES
     function openEnvelopeModal(id = null) {
       const data = db[getActiveKey()];
       const catSel = document.getElementById('envModalCategory');
@@ -1310,7 +1346,6 @@
       render();
     }
 
-    // CRUD CUENTAS
     function openAccountModal(id = null) {
       const data = db[getActiveKey()];
       document.getElementById('accModalId').value = id || '';
@@ -1356,7 +1391,6 @@
       render();
     }
 
-    // REAJUSTE DE SOBRES
     function openMoveMoneyModal() {
       const data = db[getActiveKey()];
       const fromSel = document.getElementById('moveFromEnv');
@@ -1387,7 +1421,6 @@
       render();
     }
 
-    // CRUD DEUDAS
     function openDebtModal() {
       document.getElementById('debtModalName').value = '';
       document.getElementById('debtModalBalance').value = '';
@@ -1424,7 +1457,6 @@
       render();
     }
 
-    // TRANSACCIONES
     function saveTransaction() {
       const data = db[getActiveKey()];
       const editId = document.getElementById('txEditId').value;
@@ -1528,7 +1560,7 @@
         const mTab = document.getElementById(`mTab-${t}`);
 
         if (page) page.classList.add('hidden');
-        if (nav) nav.className = "w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50";
+        if (nav) nav.className = "w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60";
         if (mTab) mTab.className = "flex flex-col items-center p-1 text-slate-400";
       });
 
