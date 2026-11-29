@@ -9,6 +9,11 @@
   
   <style>
     .hidden { display: none !important; }
+    /* Scrollbars personalizadas estilo YNAB */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
 
   <script>
@@ -24,7 +29,7 @@
     })();
   </script>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen pb-16 font-sans">
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-white">
 
   <!-- PANTALLA DE ACCESO -->
   <div id="authScreen" class="flex flex-col items-center justify-center min-h-screen p-4">
@@ -56,91 +61,155 @@
     </div>
   </div>
 
-  <!-- APP PRINCIPAL -->
-  <div id="appScreen" class="hidden">
-    
-    <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-40 px-4 py-3 shadow-md">
-      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center space-x-2">
-          <span class="text-2xl">✉️</span>
-          <div>
-            <h2 class="font-bold text-slate-100 text-sm leading-tight">Presupuesto BaseCero</h2>
-            <div class="flex items-center gap-2">
-              <span id="currentUserBadge" class="text-xs text-emerald-400 font-semibold"></span>
-              <span id="syncStatusBadge" class="text-[10px] text-slate-400 font-mono">🟢 Conectado</span>
+  <!-- APP PRINCIPAL CON ESTRUCTURA YNAB -->
+  <div id="appScreen" class="hidden min-h-screen flex flex-col md:flex-row">
+
+    <!-- BARRA LATERAL COLAPSABLE EN ESCRITORIO -->
+    <aside id="sidebar" class="bg-slate-800 border-r border-slate-700 w-full md:w-64 flex-shrink-0 transition-all duration-300 flex flex-col justify-between hidden md:flex">
+      <div>
+        <!-- CABECERA SIDEBAR -->
+        <div class="p-4 border-b border-slate-700 flex items-center justify-between">
+          <div class="flex items-center space-x-2 sidebar-label">
+            <span class="text-2xl">✉️</span>
+            <div>
+              <h2 class="font-bold text-slate-100 text-sm leading-tight">BaseCero</h2>
+              <span id="currentUserBadge" class="text-[11px] text-emerald-400 font-semibold block"></span>
             </div>
+          </div>
+          <button onclick="toggleSidebar()" class="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition" title="Colapsar / Expandir menú">
+            <span id="sidebarToggleIcon" class="text-xs font-bold">◀</span>
+          </button>
+        </div>
+
+        <!-- INDICADOR DE SYNC -->
+        <div class="px-4 py-2 border-b border-slate-700/60 bg-slate-900/40 flex items-center justify-between">
+          <span id="syncStatusBadge" class="text-[10px] text-slate-400 font-mono">🟢 Conectado</span>
+          <button onclick="manualSyncFromDrive()" class="text-slate-400 hover:text-emerald-400 text-[11px] font-semibold" title="Sincronizar ahora">🔄 Sync</button>
+        </div>
+
+        <!-- SELECTOR DE PLAN -->
+        <div class="p-3">
+          <div class="bg-slate-900 p-1 rounded-xl border border-slate-700 flex flex-col gap-1">
+            <button id="planComunBtn" onclick="switchPlan('comun')" class="w-full text-left px-3 py-2 text-xs font-bold rounded-lg transition flex items-center gap-2">
+              <span>🏠</span> <span class="sidebar-label">Plan Común</span>
+            </button>
+            <button id="planPersonalBtn" onclick="switchPlan('personal')" class="w-full text-left px-3 py-2 text-xs font-bold rounded-lg transition flex items-center gap-2">
+              <span>🔒</span> <span class="sidebar-label">Mi Plan Privado</span>
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center space-x-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
-          <button id="planComunBtn" onclick="switchPlan('comun')" class="px-3 py-1.5 text-xs font-bold rounded-lg transition">🏠 Plan Común</button>
-          <button id="planPersonalBtn" onclick="switchPlan('personal')" class="px-3 py-1.5 text-xs font-bold rounded-lg transition">🔒 Mi Plan Privado</button>
-        </div>
+        <!-- NAVEGACIÓN PRINCIPAL -->
+        <nav class="p-3 space-y-1">
+          <button onclick="showTab('dashboard')" id="navBtn-dashboard" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30">
+            <span>📊</span> <span class="sidebar-label">Presupuesto & Cuentas</span>
+          </button>
+          <button onclick="showTab('transactions')" id="navBtn-transactions" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50">
+            <span>📝</span> <span class="sidebar-label">Transacciones</span>
+          </button>
+          <button onclick="showTab('debts')" id="navBtn-debts" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50">
+            <span>💳</span> <span class="sidebar-label">Deudas & Préstamos</span>
+          </button>
+          <button onclick="showTab('shopping')" id="navBtn-shopping" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50">
+            <span>🛒</span> <span class="sidebar-label">Lista de Compra</span>
+          </button>
+        </nav>
 
-        <div class="flex items-center space-x-2">
-          <button onclick="manualSyncFromDrive()" class="text-slate-400 hover:text-emerald-400 text-xs p-1" title="Forzar Sincronización">🔄 Sync</button>
-          <button onclick="logout()" class="text-slate-400 hover:text-slate-200 text-xs font-semibold">Salir 🚪</button>
+        <!-- RESUMEN DE CUENTAS EN SIDEBAR -->
+        <div class="p-3 sidebar-label">
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/70 space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-400 font-bold uppercase text-[10px]">Cuentas</span>
+              <button onclick="openAccountModal()" class="text-emerald-400 hover:underline text-[11px] font-bold">+ Nueva</button>
+            </div>
+            <div id="sidebarAccountsList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+          </div>
         </div>
+      </div>
+
+      <!-- BOTÓN SALIR -->
+      <div class="p-3 border-t border-slate-700">
+        <button onclick="logout()" class="w-full text-left px-3 py-2 rounded-xl font-semibold text-xs text-slate-400 hover:text-red-400 hover:bg-slate-700/40 flex items-center gap-2">
+          <span>🚪</span> <span class="sidebar-label">Cerrar Sesión</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CABECERA MÓVIL (SOLO SMARTPHONES) -->
+    <header class="bg-slate-800 border-b border-slate-700 p-3 md:hidden flex justify-between items-center sticky top-0 z-30">
+      <div class="flex items-center space-x-2">
+        <span class="text-xl">✉️</span>
+        <span class="font-bold text-xs text-slate-200">BaseCero</span>
+        <span id="mobileSyncBadge" class="text-[9px] text-slate-400 font-mono">🟢</span>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button id="mobilePlanBtn" onclick="toggleMobilePlan()" class="text-[11px] bg-slate-900 border border-slate-700 px-2 py-1 rounded-lg font-bold text-emerald-400">🏠 Común</button>
+        <button onclick="logout()" class="text-xs text-slate-400">🚪</button>
       </div>
     </header>
 
-    <section class="max-w-5xl mx-auto p-4">
-      <!-- BANNER LISTO PARA ASIGNAR -->
-      <div id="rtaBanner" onclick="openQuickAssignModal()" class="bg-slate-800 border rounded-2xl p-5 mb-6 shadow-xl text-center transition-all cursor-pointer hover:border-emerald-400 group" title="Haz clic para asignar este dinero a un sobre">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 group-hover:text-emerald-300">Presupuesto Base Cero (Haz clic para asignar ⚡)</span>
-        <h3 class="text-sm font-semibold text-slate-300 mt-0.5">Listo para Asignar</h3>
-        <div id="rtaAmount" class="text-4xl font-black my-1">0,00 €</div>
-        <p id="rtaMessage" class="text-xs font-medium"></p>
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <main class="flex-1 p-4 md:p-6 max-w-5xl mx-auto w-full pb-20 md:pb-6">
+      
+      <!-- BANNER LISTO PARA ASIGNAR STYLE YNAB -->
+      <div id="rtaBanner" onclick="openQuickAssignModal()" class="bg-slate-800 border rounded-2xl p-5 mb-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-emerald-400 transition group" title="Haz clic para asignar dinero sobrante">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-emerald-300">Metodología YNAB • Presupuesto Base Cero</span>
+          <h3 class="text-lg font-bold text-slate-100">Listo para Asignar (Ready to Assign)</h3>
+          <p id="rtaMessage" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <div class="text-center md:text-right">
+          <div id="rtaAmount" class="text-4xl font-black text-emerald-400">0,00 €</div>
+          <span class="inline-block text-[11px] bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full font-bold mt-1 group-hover:bg-emerald-600 group-hover:text-white transition">Asignar Dinero ⚡</span>
+        </div>
       </div>
 
-      <!-- PESTAÑAS PRINCIPALES -->
-      <div class="flex border-b border-slate-700 mb-6 space-x-2 overflow-x-auto pb-1">
-        <button onclick="showTab('dashboard')" id="tabBtn-dashboard" class="tab-btn font-bold text-xs md:text-sm pb-2 border-b-2 border-emerald-500 text-emerald-400 whitespace-nowrap">📊 Sobres y Cuentas</button>
-        <button onclick="showTab('transactions')" id="tabBtn-transactions" class="tab-btn font-bold text-xs md:text-sm pb-2 text-slate-400 hover:text-slate-200 whitespace-nowrap">📝 Transacciones</button>
-        <button onclick="showTab('debts')" id="tabBtn-debts" class="tab-btn font-bold text-xs md:text-sm pb-2 text-slate-400 hover:text-slate-200 whitespace-nowrap">💳 Deudas</button>
-        <button onclick="showTab('shopping')" id="tabBtn-shopping" class="tab-btn font-bold text-xs md:text-sm pb-2 text-slate-400 hover:text-slate-200 whitespace-nowrap">🛒 Lista Compra</button>
-      </div>
-
-      <!-- PESTAÑA 1: DASHBOARD -->
+      <!-- PESTAÑA 1: DASHBOARD / SOBRES Y CUENTAS -->
       <div id="tab-dashboard" class="space-y-6">
-        <!-- SALDOS EN CUENTAS -->
-        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
+        
+        <!-- RESUMEN TOTAL DE CUENTAS EN MÓVIL / ESCRITORIO -->
+        <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 shadow-md">
           <div class="flex justify-between items-center cursor-pointer" onclick="toggleAccountsCollapse()">
-            <h4 class="text-sm font-bold text-slate-300 flex items-center gap-2">
-              <span>🏛️ Total en Cuentas:</span>
-              <span id="totalAccountsBalance" class="text-emerald-400 font-extrabold text-base"></span>
+            <h4 class="text-xs font-bold text-slate-300 flex items-center gap-2">
+              <span>🏛️ Total en Cuentas Bancarias:</span>
+              <span id="totalAccountsBalance" class="text-emerald-400 font-extrabold text-sm"></span>
             </h4>
             <div class="flex items-center space-x-2">
-              <button onclick="event.stopPropagation(); openAccountModal()" class="bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 px-3 py-1 rounded-lg font-bold">+ Cuenta</button>
+              <button onclick="event.stopPropagation(); openAccountModal()" class="bg-slate-700 hover:bg-slate-600 text-[11px] text-slate-200 px-2.5 py-1 rounded-lg font-bold">+ Cuenta</button>
               <span id="accountsToggleIcon" class="text-slate-400 text-xs">▼</span>
             </div>
           </div>
           <div id="accountsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 hidden"></div>
         </div>
 
-        <!-- CATEGORÍAS Y SOBRES -->
-        <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-            <h4 class="text-sm font-bold text-slate-300">✉️ Sobres por Categorías</h4>
-            <div class="space-x-2">
+        <!-- CONTENEDOR EN UNA SOLA COLUMNA VERTICAL DE CATEGORÍAS COLAPSABLES -->
+        <div class="bg-slate-800 p-4 md:p-5 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-slate-700 pb-3">
+            <div>
+              <h4 class="text-sm font-bold text-slate-200">✉️ Categorías y Sobres</h4>
+              <p class="text-[11px] text-slate-400">Haz clic en la flecha de cualquier categoría para colapsarla o desplegarla.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
               <button onclick="openCategoryModal()" class="bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 px-3 py-1.5 rounded-lg font-bold">+ Categoría</button>
               <button onclick="openMoveMoneyModal()" class="bg-slate-700 hover:bg-slate-600 text-xs text-emerald-300 px-3 py-1.5 rounded-lg font-bold">🔄 Reajustar Sobres</button>
               <button onclick="openEnvelopeModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs text-white px-3 py-1.5 rounded-lg font-bold">+ Nuevo Sobre</button>
             </div>
           </div>
-          <div id="categoriesContainer" class="space-y-6"></div>
+
+          <!-- LISTA EN ÚNICA COLUMNA VERTICAL -->
+          <div id="categoriesContainer" class="flex flex-col space-y-4"></div>
         </div>
 
-        <!-- GRÁFICOS -->
+        <!-- GRÁFICOS E INFORMES -->
         <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
           <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
             <div class="flex items-center space-x-2">
               <h4 class="text-sm font-bold text-slate-300">📈 Análisis Visual</h4>
-              <button onclick="openChartFilterModal()" class="text-slate-400 hover:text-emerald-400 text-xs bg-slate-900 p-1.5 rounded-lg border border-slate-700" title="Editar sobres visibles en la gráfica">⚙️ Filtrar Sobres</button>
+              <button onclick="openChartFilterModal()" class="text-slate-400 hover:text-emerald-400 text-xs bg-slate-900 p-1.5 rounded-lg border border-slate-700">⚙️ Filtrar Sobres</button>
             </div>
             <div class="space-x-1 bg-slate-900 p-1 rounded-lg border border-slate-700 text-xs">
               <button id="chartBtnBar" onclick="switchChartType('bar')" class="px-2.5 py-1 rounded font-bold bg-emerald-600 text-white">📊 Barras</button>
-              <button id="chartBtnPie" onclick="switchChartType('doughnut')" class="px-2.5 py-1 rounded font-bold text-slate-400 hover:text-slate-200">🍩 Gastos por Categoría</button>
+              <button id="chartBtnPie" onclick="switchChartType('doughnut')" class="px-2.5 py-1 rounded font-bold text-slate-400 hover:text-slate-200">🍩 Categorías</button>
             </div>
           </div>
           <div class="h-64">
@@ -193,7 +262,7 @@
         <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
           <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
             <h4 class="text-sm font-bold text-slate-300">Histórico de Transacciones</h4>
-            <input type="text" id="txSearchInput" oninput="renderTransactionsTable()" placeholder="🔍 Buscar por tercero, sobre, cuenta o fecha..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 w-full md:w-72">
+            <input type="text" id="txSearchInput" oninput="renderTransactionsTable()" placeholder="🔍 Buscar por tercero, sobre, cuenta..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 w-full md:w-72">
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-slate-300">
@@ -225,30 +294,50 @@
         </div>
       </div>
 
-      <!-- PESTAÑA 4: LISTA DE LA COMPRA COMPARTIDA -->
+      <!-- PESTAÑA 4: LISTA COMPRA -->
       <div id="tab-shopping" class="hidden space-y-6">
         <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md">
           <h4 class="text-sm font-bold text-slate-300 mb-1">🛒 Lista de la Compra Compartida</h4>
-          <p class="text-xs text-slate-400 mb-4">Lo que apuntes aquí se sincronizará automáticamente entre ambos móviles.</p>
+          <p class="text-xs text-slate-400 mb-4">Sincronización instantánea entre móviles con control de fechas.</p>
           
-          <form onsubmit="event.preventDefault(); addShoppingItem();" class="flex gap-2 mb-4">
+          <form onsubmit="event.prevent(); addShoppingItem();" class="flex gap-2 mb-4">
             <input type="text" id="shoppingInput" placeholder="Ej: Leche, Manzanas, Papel de cocina..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
             <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 rounded-xl text-xs transition">Añadir ➕</button>
           </form>
 
           <div class="flex justify-between items-center mb-3">
             <span id="shoppingCounter" class="text-xs text-slate-400 font-semibold">0 productos pendientes</span>
-            <button onclick="clearBoughtItems()" class="text-xs text-slate-400 hover:text-red-400 font-semibold transition">Limpiar comprados 🗑️</button>
+            <button onclick="clearBoughtItems()" class="text-xs text-slate-400 hover:text-red-400 font-semibold">Limpiar comprados 🗑️</button>
           </div>
 
           <div id="shoppingListContainer" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
         </div>
       </div>
 
-    </section>
+    </main>
+
+    <!-- NAVEGACIÓN INFERIOR FIJA PARA SMARTPHONES -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-800 border-t border-slate-700 flex justify-around p-2 z-40">
+      <button onclick="showTab('dashboard')" id="mTab-dashboard" class="flex flex-col items-center p-1 text-emerald-400">
+        <span class="text-lg">📊</span>
+        <span class="text-[10px] font-bold">Sobres</span>
+      </button>
+      <button onclick="showTab('transactions')" id="mTab-transactions" class="flex flex-col items-center p-1 text-slate-400">
+        <span class="text-lg">📝</span>
+        <span class="text-[10px] font-bold">Movimientos</span>
+      </button>
+      <button onclick="showTab('debts')" id="mTab-debts" class="flex flex-col items-center p-1 text-slate-400">
+        <span class="text-lg">💳</span>
+        <span class="text-[10px] font-bold">Deudas</span>
+      </button>
+      <button onclick="showTab('shopping')" id="mTab-shopping" class="flex flex-col items-center p-1 text-slate-400">
+        <span class="text-lg">🛒</span>
+        <span class="text-[10px] font-bold">Compra</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- MODALES -->
+  <!-- MODALES COMPLEMENTARIOS -->
   <div id="quickAssignModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4">
       <h3 class="text-base font-bold text-emerald-400">⚡ Asignar Fondos Disponibles</h3>
@@ -290,7 +379,7 @@
   <div id="chartFilterModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4">
       <h3 class="text-base font-bold text-emerald-400">⚙️ Filtrar Sobres en la Gráfica</h3>
-      <p class="text-xs text-slate-400">Desmarca los sobres con grandes cantidades de ahorro para ajustar la escala visual:</p>
+      <p class="text-xs text-slate-400">Selecciona los sobres que deseas incluir en el análisis:</p>
       <div id="chartFilterList" class="max-h-60 overflow-y-auto space-y-2 pr-1"></div>
       <div class="flex space-x-2 pt-2">
         <button onclick="saveChartFilter()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white">Guardar Filtro</button>
@@ -417,7 +506,7 @@
       navigator.serviceWorker.register('sw.js').catch(err => console.log('SW reg error', err));
     }
 
-    // ⚠️ PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT UNA SOLA VEZ PARA QUE QUEDE FIJA EN TODOS LOS MÓVILES
+    // ⚠️ PEGA AQUÍ TU URL DE APPS SCRIPT
     const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwSar31q77Y1rk2EQ6jT3lVUS_Yi2NeVdmhB3GYwJiDibpneO-KryRjnwyRGhvMYiWb/exec";
 
     const USERS = {
@@ -429,14 +518,15 @@
     let currentPlan = 'comun';
     let syncUrl = DEFAULT_SYNC_URL;
     let accountsCollapsed = true;
+    let sidebarCollapsed = false;
     let collapsedCategories = {};
     let currentChartType = 'bar';
     let currentRtaCalculated = 0;
 
     let db = {
-      comun: { categories: [], envelopes: [], accounts: [], transactions: [], debts: [], chartExcluded: [], shoppingList: [] },
-      personal_andres: { categories: [], envelopes: [], accounts: [], transactions: [], debts: [], chartExcluded: [], shoppingList: [] },
-      personal_andrea: { categories: [], envelopes: [], accounts: [], transactions: [], debts: [], chartExcluded: [], shoppingList: [] }
+      comun: { categories: [], envelopes: [], accounts: [], transactions: [], debts: [], chartExcluded: [], shoppingList: [], lastUpdated: 0 },
+      personal_andres: { categories: [], envelopes: [], accounts: [], transactions: [], debts: [], chartExcluded: [], shoppingList: [], lastUpdated: 0 },
+      personal_andrea: { categories: [], envelopes: [], accounts: [], transactions: [], debts: [], chartExcluded: [], shoppingList: [], lastUpdated: 0 }
     };
 
     function formatEuro(val) {
@@ -448,7 +538,7 @@
       if (!isoStr) return '';
       const parts = isoStr.split('-');
       if (parts.length !== 3) return isoStr;
-      return `${parts}/${parts}/${parts}`;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
     function parseAmount(val) {
@@ -456,6 +546,25 @@
       if (!val) return 0;
       let clean = String(val).replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
       return parseFloat(clean) || 0;
+    }
+
+    function toggleSidebar() {
+      sidebarCollapsed = !sidebarCollapsed;
+      const sidebar = document.getElementById('sidebar');
+      const toggleIcon = document.getElementById('sidebarToggleIcon');
+      const labels = document.querySelectorAll('.sidebar-label');
+
+      if (sidebarCollapsed) {
+        sidebar.classList.remove('w-64');
+        sidebar.classList.add('w-16');
+        labels.forEach(l => l.classList.add('hidden'));
+        toggleIcon.innerText = '▶';
+      } else {
+        sidebar.classList.remove('w-16');
+        sidebar.classList.add('w-64');
+        labels.forEach(l => l.classList.remove('hidden'));
+        toggleIcon.innerText = '◀';
+      }
     }
 
     function loadDatabase() {
@@ -475,81 +584,85 @@
     }
 
     function saveDatabase() {
-  const activeKey = getActiveKey();
-  if (db[activeKey]) {
-    db[activeKey].lastUpdated = Date.now(); // Marca la hora exacta del cambio
-  }
-  
-  localStorage.setItem('basecero_budget_db_v11', JSON.stringify(db));
-  
-  if (syncUrl && syncUrl !== "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT" && currentUser) {
-    document.getElementById('syncStatusBadge').innerText = '⏳ Guardando...';
-    fetch(syncUrl, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        user: currentUser,
-        pin: USERS[currentUser].pin,
-        workspace: activeKey,
-        action: 'syncFullDb',
-        payload: db[activeKey]
-      })
-    })
-    .then(() => {
-      document.getElementById('syncStatusBadge').innerText = '🟢 Sincronizado';
-    })
-    .catch(err => {
-      console.log('Error enviando datos a Drive:', err);
-      document.getElementById('syncStatusBadge').innerText = '⚠️ Error Sync';
-    });
-  }
-}
+      const activeKey = getActiveKey();
+      if (db[activeKey]) {
+        db[activeKey].lastUpdated = Date.now();
+      }
+
+      localStorage.setItem('basecero_budget_db_v11', JSON.stringify(db));
+      
+      if (syncUrl && syncUrl !== "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT" && currentUser) {
+        updateSyncBadge('⏳ Guardando...');
+        fetch(syncUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user: currentUser,
+            pin: USERS[currentUser].pin,
+            workspace: activeKey,
+            action: 'syncFullDb',
+            payload: db[activeKey]
+          })
+        })
+        .then(() => updateSyncBadge('🟢 Sincronizado'))
+        .catch(err => {
+          console.log('Error enviando datos a Drive:', err);
+          updateSyncBadge('⚠️ Error Sync');
+        });
+      }
+    }
 
     function autoFetchFromDriveSilently(callback) {
-  if (!syncUrl || syncUrl === "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT") {
-    if (callback) callback();
-    return;
-  }
-
-  document.getElementById('syncStatusBadge').innerText = '🔄 Descargando...';
-  const targetWorkspace = getActiveKey();
-
-  fetch(`${syncUrl}?workspace=${targetWorkspace}`)
-    .then(res => res.json())
-    .then(response => {
-      if (response.status === 'success' && response.data) {
-        const cloudData = response.data;
-        const localData = db[targetWorkspace] || {};
-
-        const localTime = localData.lastUpdated || 0;
-        const cloudTime = cloudData.lastUpdated || 0;
-
-        // La versión con la fecha/hora más reciente es la que manda
-        if (cloudTime > localTime) {
-          db[targetWorkspace] = cloudData;
-          localStorage.setItem('basecero_budget_db_v11', JSON.stringify(db));
-          document.getElementById('syncStatusBadge').innerText = '🟢 Sincronizado';
-        } else if (localTime > cloudTime) {
-          saveDatabase();
-          document.getElementById('syncStatusBadge').innerText = '🟢 Local subido a Nube';
-        } else {
-          document.getElementById('syncStatusBadge').innerText = '🟢 Sincronizado';
-        }
+      if (!syncUrl || syncUrl === "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT") {
+        if (callback) callback();
+        return;
       }
-    })
-    .catch(err => {
-      console.log("Error descargando datos de la nube:", err);
-      document.getElementById('syncStatusBadge').innerText = '🟡 Modo Local';
-    })
-    .finally(() => {
-      render();
-      if (callback) callback();
-    });
-}
+
+      updateSyncBadge('🔄 Descargando...');
+      const targetWorkspace = getActiveKey();
+
+      fetch(`${syncUrl}?workspace=${targetWorkspace}`)
+        .then(res => res.json())
+        .then(response => {
+          if (response.status === 'success' && response.data) {
+            const cloudData = response.data;
+            const localData = db[targetWorkspace] || {};
+
+            const localTime = localData.lastUpdated || 0;
+            const cloudTime = cloudData.lastUpdated || 0;
+
+            if (cloudTime > localTime) {
+              db[targetWorkspace] = cloudData;
+              localStorage.setItem('basecero_budget_db_v11', JSON.stringify(db));
+              updateSyncBadge('🟢 Sincronizado');
+            } else if (localTime > cloudTime) {
+              saveDatabase();
+              updateSyncBadge('🟢 Local subido a Nube');
+            } else {
+              updateSyncBadge('🟢 Sincronizado');
+            }
+          }
+        })
+        .catch(err => {
+          console.log("Error descargando datos de la nube:", err);
+          updateSyncBadge('🟡 Modo Local');
+        })
+        .finally(() => {
+          render();
+          if (callback) callback();
+        });
+    }
+
+    function updateSyncBadge(text) {
+      const b1 = document.getElementById('syncStatusBadge');
+      const b2 = document.getElementById('mobileSyncBadge');
+      if (b1) b1.innerText = text;
+      if (b2) b2.innerText = text.includes('Error') ? '⚠️' : '🟢';
+    }
 
     function manualSyncFromDrive() {
-      autoFetchFromDriveSilently(() => alert("¡Datos actualizados desde Google Drive!"));
+      autoFetchFromDriveSilently(() => alert("¡Datos sincronizados con Google Drive!"));
     }
 
     function initDefaultData() {
@@ -571,23 +684,24 @@
         { id: 'e3', categoryId: 'cat_extras', name: 'Cenas & Ocio Familiar', assigned: 200, spent: 120, goal: 250 },
         { id: 'e4', categoryId: 'cat_ahorros', name: 'Fondo Vacaciones 2027', assigned: 100, spent: 0, goal: 1200, goalDate: '2027-08-12' }
       ];
-      db.comun.debts = [
-        { id: 'd1', name: 'Préstamo Reforma / Coche', totalAmount: 10000, monthlyPayment: 600, remainingBalance: 8400 }
-      ];
+      db.comun.debts = [{ id: 'd1', name: 'Préstamo Coche', totalAmount: 10000, monthlyPayment: 600, remainingBalance: 8400 }];
       db.comun.shoppingList = [];
       db.comun.chartExcluded = [];
+      db.comun.lastUpdated = Date.now();
 
       db.personal_andres.categories = JSON.parse(JSON.stringify(defaultCats));
       db.personal_andres.accounts = [{ id: 'pa1', name: 'Cuenta Personal Andres', balance: 800 }];
       db.personal_andres.envelopes = [{ id: 'pe1', categoryId: 'cat_extras', name: 'Caprichos Andres', assigned: 100, spent: 30, goal: 150 }];
       db.personal_andres.shoppingList = [];
       db.personal_andres.chartExcluded = [];
+      db.personal_andres.lastUpdated = Date.now();
 
       db.personal_andrea.categories = JSON.parse(JSON.stringify(defaultCats));
       db.personal_andrea.accounts = [{ id: 'pm1', name: 'Cuenta Personal Andrea', balance: 950 }];
       db.personal_andrea.envelopes = [{ id: 'pme1', categoryId: 'cat_extras', name: 'Caprichos Andrea', assigned: 120, spent: 40, goal: 150 }];
       db.personal_andrea.shoppingList = [];
       db.personal_andrea.chartExcluded = [];
+      db.personal_andrea.lastUpdated = Date.now();
     }
 
     function login() {
@@ -622,13 +736,18 @@
     function switchPlan(plan) {
       currentPlan = plan;
       document.getElementById('planComunBtn').className = plan === 'comun' 
-        ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white' 
-        : 'px-3 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-slate-200';
+        ? 'w-full text-left px-3 py-2 text-xs font-bold rounded-lg transition flex items-center gap-2 bg-emerald-600 text-white' 
+        : 'w-full text-left px-3 py-2 text-xs font-bold rounded-lg transition flex items-center gap-2 text-slate-400 hover:text-slate-200';
       document.getElementById('planPersonalBtn').className = plan === 'personal' 
-        ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white' 
-        : 'px-3 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-slate-200';
+        ? 'w-full text-left px-3 py-2 text-xs font-bold rounded-lg transition flex items-center gap-2 bg-emerald-600 text-white' 
+        : 'w-full text-left px-3 py-2 text-xs font-bold rounded-lg transition flex items-center gap-2 text-slate-400 hover:text-slate-200';
       
       autoFetchFromDriveSilently();
+    }
+
+    function toggleMobilePlan() {
+      switchPlan(currentPlan === 'comun' ? 'personal' : 'comun');
+      document.getElementById('mobilePlanBtn').innerText = currentPlan === 'comun' ? '🏠 Común' : '🔒 Privado';
     }
 
     function toggleAccountsCollapse() {
@@ -639,10 +758,7 @@
 
     function toggleCategoryCollapse(catId) {
       collapsedCategories[catId] = !collapsedCategories[catId];
-      const listEl = document.getElementById('cat-envelopes-' + catId);
-      const iconEl = document.getElementById('cat-icon-' + catId);
-      if (listEl) listEl.classList.toggle('hidden', collapsedCategories[catId]);
-      if (iconEl) iconEl.innerText = collapsedCategories[catId] ? '▼' : '▲';
+      render();
     }
 
     function render() {
@@ -666,20 +782,27 @@
       rtaAmount.innerText = formatEuro(currentRtaCalculated);
 
       if (currentRtaCalculated === 0) {
-        rtaBanner.className = "bg-slate-800 border border-emerald-500 rounded-2xl p-5 mb-6 shadow-xl text-center text-emerald-400 cursor-pointer hover:border-emerald-300";
-        rtaMessage.innerText = "¡Perfecto! Presupuesto Base Cero alcanzado.";
+        rtaBanner.className = "bg-slate-800 border border-emerald-500 rounded-2xl p-5 mb-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-emerald-300 transition group";
+        rtaMessage.innerText = "¡Excelente! Cada euro en tus cuentas tiene una función asignada.";
       } else if (currentRtaCalculated > 0) {
-        rtaBanner.className = "bg-slate-800 border border-blue-500 rounded-2xl p-5 mb-6 shadow-xl text-center text-blue-400 cursor-pointer hover:border-blue-300";
-        rtaMessage.innerText = "Fondos pendientes por asignar a sobres (Haz clic para repartir ⚡)";
+        rtaBanner.className = "bg-slate-800 border border-blue-500 rounded-2xl p-5 mb-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-blue-300 transition group";
+        rtaMessage.innerText = "Fondos disponibles en cuentas pendientes de asignar a tus sobres.";
       } else {
-        rtaBanner.className = "bg-slate-800 border border-red-500 rounded-2xl p-5 mb-6 shadow-xl text-center text-red-400 cursor-pointer hover:border-red-300";
-        rtaMessage.innerText = "¡Atención! Has asignado más dinero del disponible en tus cuentas.";
+        rtaBanner.className = "bg-slate-800 border border-red-500 rounded-2xl p-5 mb-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 cursor-pointer hover:border-red-300 transition group";
+        rtaMessage.innerText = "¡Atención! Has asignado más dinero en sobres del que posees en cuentas.";
       }
 
-      // CUENTAS
+      // SIDEBAR LISTA DE CUENTAS
+      document.getElementById('sidebarAccountsList').innerHTML = data.accounts.map(a => `
+        <div class="flex justify-between items-center text-slate-300 py-0.5 border-b border-slate-800/80 last:border-0">
+          <span class="truncate pr-1">${a.name}</span>
+          <span class="font-mono font-bold ${a.balance >= 0 ? 'text-emerald-400' : 'text-red-400'}">${formatEuro(a.balance)}</span>
+        </div>
+      `).join('');
+
+      // CUENTAS GRID
       document.getElementById('totalAccountsBalance').innerText = formatEuro(totalBankMoney);
-      const accountsGrid = document.getElementById('accountsGrid');
-      accountsGrid.innerHTML = data.accounts.map(a => `
+      document.getElementById('accountsGrid').innerHTML = data.accounts.map(a => `
         <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex justify-between items-center">
           <div>
             <span class="text-slate-400 text-xs block font-semibold">${a.name}</span>
@@ -692,26 +815,42 @@
         </div>
       `).join('');
 
-      // SOBRES
+      // CATEGORÍAS Y SOBRES EN ÚNICA COLUMNA VERTICAL Y COLAPSABLES
       const catContainer = document.getElementById('categoriesContainer');
       catContainer.innerHTML = data.categories.map(cat => {
         const catEnvelopes = data.envelopes.filter(e => e.categoryId === cat.id || (!e.categoryId && cat.id === 'cat_basicos'));
         const isCollapsed = !!collapsedCategories[cat.id];
+        const catAssigned = catEnvelopes.reduce((sum, e) => sum + Number(e.assigned), 0);
+        const catSpent = catEnvelopes.reduce((sum, e) => sum + Number(e.spent), 0);
+        const catAvailable = catAssigned - catSpent;
+
         return `
-          <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/80 space-y-3">
-            <div class="flex justify-between items-center border-b border-slate-700 pb-2 cursor-pointer" onclick="toggleCategoryCollapse('${cat.id}')">
-              <h5 class="font-bold text-slate-200 text-sm flex items-center gap-2">
-                📁 <span>${cat.name}</span>
-                <span class="text-xs text-slate-400 font-normal">(${catEnvelopes.length} sobres)</span>
-              </h5>
-              <div class="flex items-center space-x-2">
-                <button onclick="event.stopPropagation(); openCategoryModal('${cat.id}')" class="text-slate-400 hover:text-emerald-400 text-xs p-1">✏️</button>
-                <button onclick="event.stopPropagation(); deleteCategory('${cat.id}')" class="text-slate-400 hover:text-red-400 text-xs p-1">🗑️</button>
-                <span id="cat-icon-${cat.id}" class="text-slate-400 text-xs">${isCollapsed ? '▼' : '▲'}</span>
+          <div class="bg-slate-900/80 rounded-xl border border-slate-700/80 overflow-hidden transition-all">
+            <!-- ENCABEZADO DE CATEGORÍA COLAPSABLE -->
+            <div class="p-4 bg-slate-800/60 border-b border-slate-700/70 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-slate-800 transition" onclick="toggleCategoryCollapse('${cat.id}')">
+              <div class="flex items-center space-x-3">
+                <span class="text-slate-400 font-bold text-xs">${isCollapsed ? '►' : '▼'}</span>
+                <div>
+                  <h5 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                    📁 <span>${cat.name}</span>
+                    <span class="text-xs text-slate-400 font-normal">(${catEnvelopes.length} sobres)</span>
+                  </h5>
+                </div>
+              </div>
+              <div class="flex items-center space-x-3 text-xs">
+                <span class="font-bold ${catAvailable >= 0 ? 'text-emerald-400' : 'text-red-400'}">
+                  Disponible: ${formatEuro(catAvailable)}
+                </span>
+                <div class="space-x-1">
+                  <button onclick="event.stopPropagation(); openCategoryModal('${cat.id}')" class="text-slate-400 hover:text-emerald-400 p-1">✏️</button>
+                  <button onclick="event.stopPropagation(); deleteCategory('${cat.id}')" class="text-slate-400 hover:text-red-400 p-1">🗑️</button>
+                </div>
               </div>
             </div>
-            <div id="cat-envelopes-${cat.id}" class="space-y-3 ${isCollapsed ? 'hidden' : ''}">
-              ${catEnvelopes.length === 0 ? '<p class="text-xs text-slate-500 italic">Sin sobres en esta categoría.</p>' : ''}
+
+            <!-- SOBRES EN LA CATEGORÍA -->
+            <div class="p-3 space-y-2 ${isCollapsed ? 'hidden' : ''}">
+              ${catEnvelopes.length === 0 ? '<p class="text-xs text-slate-500 italic p-2">Sin sobres asignados a esta categoría.</p>' : ''}
               ${catEnvelopes.map(e => {
                 const available = Number(e.assigned) - Number(e.spent);
                 const pct = e.goal ? Math.min(100, Math.round((Number(e.spent) / Number(e.goal)) * 100)) : 0;
@@ -725,19 +864,19 @@
                   monthsLeft = Math.max(1, monthsLeft);
                   const remainingNeeded = Math.max(0, Number(e.goal) - available);
                   const monthlyNeed = remainingNeeded / monthsLeft;
-                  goalCalcText = `<div class="text-[11px] text-emerald-300 font-semibold mt-1">🗓️ Meta: ${formatEuro(e.goal)} para ${formatDate(e.goalDate)} (Asignar ~${formatEuro(monthlyNeed)}/mes)</div>`;
+                  goalCalcText = `<div class="text-[11px] text-emerald-300 font-semibold mt-1">🗓️ Meta: ${formatEuro(e.goal)} para ${formatDate(e.goalDate)} (~${formatEuro(monthlyNeed)}/mes)</div>`;
                 }
 
                 return `
-                  <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-700 space-y-2">
+                  <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-700/80 space-y-2 hover:border-slate-600 transition">
                     <div class="flex justify-between items-center">
                       <span class="font-bold text-slate-200 text-xs">${e.name}</span>
                       <div class="flex items-center space-x-2">
                         <span class="text-xs font-bold ${available >= 0 ? 'text-emerald-400' : 'text-red-400'}">
                           Disponible: ${formatEuro(available)}
                         </span>
-                        <button onclick="openEnvelopeModal('${e.id}')" class="text-slate-400 hover:text-emerald-400 text-xs" title="Editar">✏️</button>
-                        <button onclick="deleteEnvelope('${e.id}')" class="text-slate-400 hover:text-red-400 text-xs" title="Borrar">🗑️</button>
+                        <button onclick="openEnvelopeModal('${e.id}')" class="text-slate-400 hover:text-emerald-400 text-xs" title="Editar sobre">✏️</button>
+                        <button onclick="deleteEnvelope('${e.id}')" class="text-slate-400 hover:text-red-400 text-xs" title="Borrar sobre">🗑️</button>
                       </div>
                     </div>
                     <div class="flex justify-between items-center text-[11px] text-slate-400">
@@ -764,47 +903,51 @@
 
       // SELECTS
       const txAccount = document.getElementById('txAccount');
-      txAccount.innerHTML = data.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+      if (txAccount) txAccount.innerHTML = data.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
       const txEnvelope = document.getElementById('txEnvelope');
-      txEnvelope.innerHTML = data.envelopes.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+      if (txEnvelope) txEnvelope.innerHTML = data.envelopes.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
 
       updatePayeeDatalist();
 
       // DEUDAS
       const debtsContainer = document.getElementById('debtsContainer');
-      debtsContainer.innerHTML = data.debts.map(d => `
-        <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
-          <div>
-            <h5 class="font-bold text-slate-200 text-sm">${d.name}</h5>
-            <p class="text-xs text-slate-400">Cuota mensual: ${formatEuro(d.monthlyPayment)}/mes</p>
-          </div>
-          <div class="flex items-center space-x-3 text-right">
+      if (debtsContainer) {
+        debtsContainer.innerHTML = data.debts.map(d => `
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
             <div>
-              <span class="text-xs text-slate-400 block">Pendiente</span>
-              <div class="text-base font-bold text-red-400">${formatEuro(d.remainingBalance)}</div>
+              <h5 class="font-bold text-slate-200 text-sm">${d.name}</h5>
+              <p class="text-xs text-slate-400">Cuota mensual: ${formatEuro(d.monthlyPayment)}/mes</p>
             </div>
-            <button onclick="deleteDebt('${d.id}')" class="text-slate-400 hover:text-red-400 text-xs">🗑️</button>
+            <div class="flex items-center space-x-3 text-right">
+              <div>
+                <span class="text-xs text-slate-400 block">Pendiente</span>
+                <div class="text-base font-bold text-red-400">${formatEuro(d.remainingBalance)}</div>
+              </div>
+              <button onclick="deleteDebt('${d.id}')" class="text-slate-400 hover:text-red-400 text-xs">🗑️</button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
 
       renderTransactionsTable();
       renderShoppingList();
       renderChart();
     }
 
-    // LÓGICA DE LA LISTA DE LA COMPRA COMPARTIDA
+    // LISTA DE LA COMPRA COMPARTIDA
     function renderShoppingList() {
       const data = db[getActiveKey()];
       const list = data.shoppingList || [];
       const container = document.getElementById('shoppingListContainer');
       const counter = document.getElementById('shoppingCounter');
 
+      if (!container || !counter) return;
+
       const pendingCount = list.filter(item => !item.done).length;
       counter.innerText = `${pendingCount} producto${pendingCount === 1 ? '' : 's'} pendiente${pendingCount === 1 ? '' : 's'}`;
 
       if (list.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-500 italic text-center py-6">La lista de la compra está vacía. ¡Añade lo que necesites!</p>';
+        container.innerHTML = '<p class="text-xs text-slate-500 italic text-center py-6">La lista de la compra está vacía.</p>';
         return;
       }
 
@@ -814,7 +957,7 @@
             <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShoppingItem('${item.id}')" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
             <span class="text-xs font-semibold ${item.done ? 'line-through text-slate-500' : 'text-slate-200'}">${item.text}</span>
           </label>
-          <button onclick="deleteShoppingItem('${item.id}')" class="text-slate-500 hover:text-red-400 text-xs p-1" title="Borrar producto">🗑️</button>
+          <button onclick="deleteShoppingItem('${item.id}')" class="text-slate-500 hover:text-red-400 text-xs p-1">🗑️</button>
         </div>
       `).join('');
     }
@@ -908,7 +1051,7 @@
       const envId = document.getElementById('addAssignedEnvId').value;
       const amountToAdd = parseAmount(document.getElementById('addAssignedAmount').value);
 
-      if (!amountToAdd || amountToAdd <= 0) return alert("Introduce un importe válido a sumar.");
+      if (!amountToAdd || amountToAdd <= 0) return alert("Introduce un importe válido.");
 
       const env = data.envelopes.find(e => e.id === envId);
       if (env) {
@@ -964,6 +1107,8 @@
       const data = db[getActiveKey()];
       const query = (document.getElementById('txSearchInput')?.value || '').toLowerCase();
       const tbody = document.getElementById('txTableBody');
+
+      if (!tbody) return;
 
       const filtered = data.transactions.filter(t => {
         const acc = data.accounts.find(a => a.id === t.account);
@@ -1115,7 +1260,7 @@
       if (id) {
         const env = data.envelopes.find(e => e.id === id);
         document.getElementById('envModalTitle').innerText = "Editar Sobre";
-        document.getElementById('envModalCategory').value = env.categoryId || (data.categories && data.categories.id);
+        document.getElementById('envModalCategory').value = env.categoryId || (data.categories && data.categories[0]?.id);
         document.getElementById('envModalName').value = env.name;
         document.getElementById('envModalAssigned').value = env.assigned;
         document.getElementById('envModalGoal').value = env.goal || '';
@@ -1378,11 +1523,22 @@
 
     function showTab(tab) {
       ['dashboard', 'transactions', 'debts', 'shopping'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.add('hidden');
-        document.getElementById(`tabBtn-${t}`).className = "tab-btn font-bold text-xs md:text-sm pb-2 text-slate-400 hover:text-slate-200 whitespace-nowrap";
+        const page = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`navBtn-${t}`);
+        const mTab = document.getElementById(`mTab-${t}`);
+
+        if (page) page.classList.add('hidden');
+        if (nav) nav.className = "w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 text-slate-400 hover:text-slate-200 hover:bg-slate-700/50";
+        if (mTab) mTab.className = "flex flex-col items-center p-1 text-slate-400";
       });
-      document.getElementById(`tab-${tab}`).classList.remove('hidden');
-      document.getElementById(`tabBtn-${tab}`).className = "tab-btn font-bold text-xs md:text-sm pb-2 border-b-2 border-emerald-500 text-emerald-400 whitespace-nowrap";
+
+      const activePage = document.getElementById(`tab-${tab}`);
+      const activeNav = document.getElementById(`navBtn-${tab}`);
+      const activeMTab = document.getElementById(`mTab-${tab}`);
+
+      if (activePage) activePage.classList.remove('hidden');
+      if (activeNav) activeNav.className = "w-full text-left px-3 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2.5 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30";
+      if (activeMTab) activeMTab.className = "flex flex-col items-center p-1 text-emerald-400";
 
       if (tab === 'shopping') {
         autoFetchFromDriveSilently();
